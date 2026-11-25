@@ -1,0 +1,30 @@
+{
+  "forecast_id": "PH24-UK-HOUSING-0001",
+  "event_id": "UK_BOE_MORTGAGE_APPROVALS_2026_09_BELOW_AUG",
+  "forecast_ledger_blob_sha": "25494b57f8b783aca9a5fc92a785abc5676ed46a",
+  "outcome_contract_blob_sha": "f1afbbf8b4e05accf0e9021ee69f6193fc3b0dba",
+  "source": "Bank of England Money and Credit",
+  "source_url": "https://www.bankofengland.co.uk/statistics/money-and-credit/2026/september-2026",
+  "exact_value_source_url": "https://www.bankofengland.co.uk/-/media/boe/files/statistics/money-and-credit/2026/highs-and-lows-september-2026",
+  "series": "VTVX",
+  "period": "2026-09",
+  "publication_date": "2026-10-29",
+  "vintage": "first_release",
+  "observed_value": 53443,
+  "threshold": 54900,
+  "operator": "lt",
+  "outcome": 1,
+  "probability": 0.5239487262,
+  "baseline_probability": 0.5,
+  "brier": 0.22662481528660258,
+  "baseline_brier": 0.25,
+  "brier_skill": 0.09350073885358967,
+  "predictive_input": false,
+  "calibrated": false,
+  "independent_outcomes": 1,
+  "limitations": [
+    "Publication date verified; exact publication time not independently verified.",
+    "Git blob references identify retrieved registry contents, not independent timestamp certification.",
+    "Source document bytes have not been archived or hashed."
+  ]
+}
