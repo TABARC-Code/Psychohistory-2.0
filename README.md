@@ -72,3 +72,7 @@ psychohistory --db registry/psychohistory.db harmonic-evaluate --as-of 2026-10-0
 ```
 
 The command requires an already populated regular daily series with matching UTC effective timestamps. See [the harmonic integration specification](specification/Tidal_Mathematics_Integration.md). No domain performance or causal coupling has been established. Outcome scoring is restricted to the evaluation cutoff and selects one earliest eligible matured release per forecast.
+
+## Structural discovery and adaptive research
+
+SRADM 0.17 is available as a candidate research sidecar. It links structural analysis, historical recurrence and adaptive theory evaluation to nine-part contrarian review, without admitting its outputs into production forecasts. See [SRADM](docs/SRADM.md).

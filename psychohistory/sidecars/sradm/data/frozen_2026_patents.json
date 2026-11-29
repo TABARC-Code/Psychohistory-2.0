@@ -1,0 +1,37 @@
+{
+  "forecast": {
+    "status": "FROZEN_RESEARCH_FORECAST",
+    "domain": "patents",
+    "origin": "2026-11-26",
+    "origin_period": 2025,
+    "target_period": 2026,
+    "regime": "PCT_origin",
+    "unit": "PCT_applications",
+    "share_change_pp": 1.1039130987689276,
+    "log_volume_growth": 0.0494686546898091,
+    "joint_gate_active": false,
+    "direction": "NO_JOINT_SIGNAL",
+    "values": {
+      "persistence": 26.719101123595507,
+      "drift": 27.823014222364435,
+      "expanding_drift": 27.523975535944274,
+      "share_only": 26.719101123595507,
+      "volume_only": 26.719101123595507,
+      "joint_gate": 26.719101123595507
+    },
+    "ancestry": [
+      "WIPO:2019:830",
+      "WIPO:2020:848",
+      "WIPO:2021:874",
+      "WIPO:2022:886",
+      "WIPO:2023:899",
+      "WIPO:2024:914",
+      "WIPO:2025:934",
+      "WIPO:2026:947"
+    ],
+    "predictive_input_allowed": false,
+    "outcome_contract": "Next annual release share, same measurement regime and unit, using its initial estimate; score all six models on absolute percentage-point error. If a definition changes, mark unresolved.",
+    "independent_timestamp": false
+  },
+  "sha256": "a77dbf0f77ba88355d04e897dadcaa24aa8b07ed70362965282db06e30f9af9e"
+}

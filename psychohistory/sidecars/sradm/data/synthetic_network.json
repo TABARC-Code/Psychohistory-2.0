@@ -1,0 +1,62 @@
+{
+  "nodes": [
+    "payment_stress",
+    "defaults",
+    "collateral_stress",
+    "bank_stress",
+    "credit_tightening"
+  ],
+  "shock": {
+    "payment_stress": 0.55
+  },
+  "interventions": {
+    "credit_tightening": 0.1
+  },
+  "edges": [
+    {
+      "source": "payment_stress",
+      "target": "defaults",
+      "low": 0.6,
+      "high": 0.8,
+      "available_from": "2005-01-01",
+      "evidence": "Synthetic hypothetical link; not historical evidence",
+      "status": "hypothesis"
+    },
+    {
+      "source": "defaults",
+      "target": "collateral_stress",
+      "low": 0.5,
+      "high": 0.7,
+      "available_from": "2005-01-01",
+      "evidence": "Synthetic hypothetical link; not historical evidence",
+      "status": "hypothesis"
+    },
+    {
+      "source": "collateral_stress",
+      "target": "bank_stress",
+      "low": 0.6,
+      "high": 0.9,
+      "available_from": "2005-01-01",
+      "evidence": "Synthetic hypothetical link; not historical evidence",
+      "status": "hypothesis"
+    },
+    {
+      "source": "bank_stress",
+      "target": "credit_tightening",
+      "low": 0.6,
+      "high": 0.8,
+      "available_from": "2005-01-01",
+      "evidence": "Synthetic hypothetical link; not historical evidence",
+      "status": "hypothesis"
+    },
+    {
+      "source": "credit_tightening",
+      "target": "payment_stress",
+      "low": 0.2,
+      "high": 0.5,
+      "available_from": "2005-01-01",
+      "evidence": "Synthetic hypothetical link; not historical evidence",
+      "status": "hypothesis"
+    }
+  ]
+}

@@ -24,3 +24,6 @@ testpaths=["tests"]
 
 [tool.ruff.lint]
 ignore=["I001"]
+
+[tool.setuptools.package-data]
+"psychohistory.sidecars.sradm" = ["data/*.csv", "data/*.json", "data/*.md"]

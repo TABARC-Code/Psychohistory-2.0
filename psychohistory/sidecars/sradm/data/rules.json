@@ -1,0 +1,17 @@
+[
+  {
+    "id": "housing_affordability",
+    "numerator": "CSUSHPISA",
+    "denominator": "A229RC0",
+    "direction": 1,
+    "hypothesis": "House prices are diverging from nominal per-capita disposable personal income (aggregate affordability proxy).",
+    "falsifier": "Matched household incomes and transaction prices show no deterioration."
+  },
+  {
+    "id": "unemployment",
+    "numerator": "UNRATE",
+    "direction": 1,
+    "hypothesis": "Labour income stress may increase repayment difficulty.",
+    "falsifier": "Borrower-level employment and repayment capacity remain stable."
+  }
+]
