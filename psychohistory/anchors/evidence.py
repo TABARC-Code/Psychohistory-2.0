@@ -8,7 +8,7 @@ from urllib.parse import urlparse
 def load_catalogue(path):
     records=json.loads(Path(path).read_text(encoding="utf-8"))
     if not isinstance(records,list):
-        raise ValueError("catalogue must contain a list of evidence records")
+        raise TypeError("catalogue must contain a list of evidence records")
     ids=set()
     required={"id","case","domain","motifs","reference_end","published_on","source_url","observation","hypotheses","watch","divergence"}
     for r in records:
