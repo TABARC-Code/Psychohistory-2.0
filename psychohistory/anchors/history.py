@@ -1,7 +1,8 @@
 """Historical trajectory comparisons, isolated from production forecasts."""
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from math import isfinite, log, sqrt
+from itertools import pairwise
 from statistics import median, pstdev, mean
 from collections import Counter
 
@@ -40,7 +41,7 @@ def month_key(d):
 
 
 def month_end(key):
-    return datetime((key + 1) // 12, (key + 1) % 12 + 1, 1, tzinfo=timezone.utc)
+    return datetime((key + 1) // 12, (key + 1) % 12 + 1, 1, tzinfo=UTC)
 
 
 def _valid(values):
@@ -49,7 +50,7 @@ def _valid(values):
 
 def _features(a):
     x = [log(v) for v in a.values]
-    return x[-1], tuple(b-a for a,b in zip(x,x[1:]))
+    return x[-1], tuple(b-a for a,b in pairwise(x))
 
 
 def _guide(query, candidates, c, mode):
@@ -128,7 +129,7 @@ def guide_snapshot(data, origin, config=Config()):
 def _utc(t):
     if t.tzinfo is None or t.utcoffset() is None:
         raise ValueError("explicit timestamp offset required")
-    return t.astimezone(timezone.utc)
+    return t.astimezone(UTC)
 
 
 def guide_store(store, as_of, series, source, config=Config()):
