@@ -8,7 +8,7 @@ principles:
 defaults:
   future_leakage: reject
   unresolved_policy: unresolved
-  experimental_modules: [g23, anchors, sidecars]
+  experimental_modules: [g23, anchors, sidecars, harmonic, transmission]
 memetics:
   decomposition: [dynamics, source_tree, genealogy_mutation, downstream_influence, coordination, social_resonance]
   evidence_claims: [content_truth, origin, attribution, propagation, penetration, synchronisation, mutation, coordination, social_resonance]

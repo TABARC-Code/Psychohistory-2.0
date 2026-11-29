@@ -1,6 +1,6 @@
 import json
 import sqlite3
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 
 from .models import Forecast, Observation
@@ -14,6 +14,11 @@ semantic_variant TEXT);
 CREATE TABLE IF NOT EXISTS forecasts(forecast_id TEXT PRIMARY KEY,event_id TEXT,origin TEXT,horizon_end TEXT,probability REAL,model TEXT,baseline_probability REAL,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
 CREATE TABLE IF NOT EXISTS outcomes(event_id TEXT, resolved_at TEXT, outcome INTEGER CHECK(outcome IN(0,1)), vintage TEXT, PRIMARY KEY(event_id,vintage));
 CREATE TABLE IF NOT EXISTS hypotheses(hypothesis_id TEXT PRIMARY KEY,family TEXT,status TEXT,predictive_input INTEGER DEFAULT 0,metadata TEXT);"""
+
+
+def utc(value):
+    # Legacy naive timestamps are interpreted as UTC; query cutoffs require offsets.
+    return value.replace(tzinfo=UTC) if value.tzinfo is None else value.astimezone(UTC)
 
 
 class Store:
@@ -44,8 +49,8 @@ class Store:
             content_ancestry,carrier,actor_id,community_id,semantic_variant)
             VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
             (
-                o.observation_id, o.series, o.effective_at.isoformat(),
-                o.available_at.isoformat(), o.value, o.source, o.vintage,
+                o.observation_id, o.series, utc(o.effective_at).isoformat(),
+                utc(o.available_at).isoformat(), o.value, o.source, o.vintage,
                 o.revision_type, o.quality, o.pipeline_position,
                 json.dumps(o.ancestry), o.evidence_role,
                 json.dumps(o.content_ancestry), o.carrier, o.actor_id,
@@ -65,24 +70,24 @@ class Store:
         if series:
             q += " AND series=?"
             args.append(series)
-        q += " ORDER BY effective_at,available_at"
-        return [
+        observations = [
             Observation(
-                r[0], r[1], datetime.fromisoformat(r[2]), datetime.fromisoformat(r[3]),
+                r[0], r[1], utc(datetime.fromisoformat(r[2])), utc(datetime.fromisoformat(r[3])),
                 r[4], r[5], r[6], r[7], r[8], r[9], tuple(json.loads(r[10])),
                 r[11] or "measurement", tuple(json.loads(r[12] or "[]")),
                 r[13], r[14], r[15], r[16],
             )
             for r in self.db.execute(q, args)
-            if datetime.fromisoformat(r[3]) <= as_of
+            if utc(datetime.fromisoformat(r[3])) <= as_of
         ]
+        return sorted(observations, key=lambda o: (o.effective_at, o.available_at, o.observation_id))
 
     def add_forecast(self, f: Forecast):
         if not 0 <= f.probability <= 1:
             raise ValueError("probability must be in [0,1]")
         self.db.execute(
             "INSERT INTO forecasts(forecast_id,event_id,origin,horizon_end,probability,model,baseline_probability) VALUES(?,?,?,?,?,?,?)",
-            (f.forecast_id, f.event_id, f.origin.isoformat(), f.horizon_end.isoformat(),
+            (f.forecast_id, f.event_id, utc(f.origin).isoformat(), utc(f.horizon_end).isoformat(),
              f.probability, f.model, f.baseline_probability),
         )
         self.db.commit()
@@ -90,13 +95,26 @@ class Store:
     def resolve(self, event_id, outcome, resolved_at, vintage="first_release"):
         self.db.execute(
             "INSERT INTO outcomes VALUES(?,?,?,?)",
-            (event_id, resolved_at.isoformat(), int(outcome), vintage),
+            (event_id, utc(resolved_at).isoformat(), int(outcome), vintage),
         )
         self.db.commit()
 
-    def scored(self):
-        return list(self.db.execute(
-            "SELECT f.forecast_id,f.probability,f.baseline_probability,o.outcome "
-            "FROM forecasts f JOIN outcomes o ON f.event_id=o.event_id "
-            "WHERE o.resolved_at>=f.horizon_end"
-        ))
+    def scored(self, as_of=None):
+        if as_of is not None and (as_of.tzinfo is None or as_of.utcoffset() is None):
+            raise ValueError("explicit timestamp offset required")
+        cutoff = utc(as_of) if as_of is not None else None
+        rows = self.db.execute(
+            "SELECT f.forecast_id,f.probability,f.baseline_probability,o.outcome,"
+            "f.origin,f.horizon_end,o.resolved_at FROM forecasts f JOIN outcomes o ON f.event_id=o.event_id"
+        )
+        selected = {}
+        for fid, p, baseline, outcome, origin, horizon, resolved in rows:
+            origin, horizon, resolved = (utc(datetime.fromisoformat(t)) for t in (origin, horizon, resolved))
+            if resolved < horizon or (cutoff is not None and (origin > cutoff or resolved > cutoff)):
+                continue
+            old = selected.get(fid)
+            if old is None or resolved < old[0]:
+                selected[fid] = (resolved, (fid, p, baseline, outcome))
+            elif resolved == old[0] and outcome != old[1][3]:
+                raise ValueError(f"ambiguous matured outcome for {fid}")
+        return [selected[fid][1] for fid in sorted(selected)]

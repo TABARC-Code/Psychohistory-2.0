@@ -21,7 +21,7 @@ pytest -q
 psychohistory evaluate --as-of 2026-10-06T17:00:00+00:00
 ```
 
-## Implemented in v0.1
+## Implemented in v0.1.1
 
 The runnable spine includes SQLite vintage storage, point-in-time reconstruction, observation ancestry, revision and transaction-pipeline metadata, immutable forecast IDs, matured-outcome scoring, base-rate/persistence baselines, exact-transition OU estimation, exponential Hawkes estimation, Laplacian fragmentation metrics, Brier/Brier-skill scoring and a conservative G23 admission gate.
 
@@ -62,3 +62,13 @@ psychohistory-her --db registry/her.db verify
 psychohistory-her --db registry/her.db export --as-of 2026-11-29T00:00:00+00:00
 psychohistory-her benchmark
 ```
+
+## Harmonic influence and delayed transmission
+
+The experimental G2 harmonic estimator separates predeclared periodic constituents from a local trend. G3 supports directed finite-lag shock response using supplied kernels. Rolling-origin evaluation compares harmonic forecasts with trend and persistence without admitting new predictive inputs.
+
+```bash
+psychohistory --db registry/psychohistory.db harmonic-evaluate --as-of 2026-10-06T17:00:00+00:00 --series SERIES --period-days 7 30 --window 120
+```
+
+The command requires an already populated regular daily series with matching UTC effective timestamps. See [the harmonic integration specification](specification/Tidal_Mathematics_Integration.md). No domain performance or causal coupling has been established. Outcome scoring is restricted to the evaluation cutoff and selects one earliest eligible matured release per forecast.
