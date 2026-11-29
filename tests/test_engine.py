@@ -114,3 +114,28 @@ def test_memetic_resonance_does_not_assert_endorsement_or_attribution():
     assert result["coordination"]["status"] == "UNRESOLVED"
     assert result["attribution"]["status"] == "UNRESOLVED"
     assert result["predictive_input"] is False
+
+
+def test_mixed_offset_legacy_vintages(tmp_path):
+    store = Store(tmp_path/"x.db")
+    store.add_observation(Observation("a", "x", T(0), T(0), 1, "src"))
+    store.db.execute("UPDATE observations SET available_at=? WHERE observation_id=?",
+                     ("2020-01-01T01:00:00+02:00", "a"))
+    store.db.commit()
+    assert [o.observation_id for o in store.observations_as_of(T(0))] == ["a"]
+    store.db.execute("UPDATE observations SET available_at=? WHERE observation_id=?",
+                     ("2019-12-31T23:30:00-02:00", "a"))
+    store.db.commit()
+    assert not store.observations_as_of(T(0))
+
+
+def test_pipeline_scores_only_visible_matured_release(tmp_path):
+    from psychohistory.pipeline import evaluate
+
+    store = Store(tmp_path/"x.db")
+    store.add_forecast(Forecast("f", "e", T(0), T(2), .2, "m", .3))
+    store.resolve("e", 1, T(3))
+    store.resolve("e", 0, T(5), "revision")
+    assert evaluate(store, T(2))["scoring"]["status"] == "UNMEASURED"
+    assert evaluate(store, T(4))["scoring"]["n"] == 1
+    assert evaluate(store, T(6))["scoring"] == evaluate(store, T(4))["scoring"]
