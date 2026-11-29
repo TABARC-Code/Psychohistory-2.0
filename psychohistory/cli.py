@@ -5,6 +5,7 @@ from datetime import UTC, datetime
 from .core.store import Store
 from .pipeline import evaluate
 from .anchors.history import guide_store
+from .anchors.evidence import load_catalogue, retrieve_catalogue
 
 
 def dt(value):
@@ -22,7 +23,15 @@ def main():
     history.add_argument("--as-of", required=True)
     history.add_argument("--series", required=True)
     history.add_argument("--source", required=True)
+    catalogue = sub.add_parser("historical-evidence")
+    catalogue.add_argument("--catalogue",default="data/historical/evidence_catalogue.json")
+    catalogue.add_argument("--as-of",required=True,help="YYYY-MM-DD")
+    catalogue.add_argument("--motif")
+    catalogue.add_argument("--domain")
     args = parser.parse_args()
+    if args.cmd == "historical-evidence":
+        print(json.dumps(retrieve_catalogue(load_catalogue(args.catalogue),args.as_of,motif=args.motif,domain=args.domain),indent=2))
+        return
     store = Store(args.db)
     if args.cmd == "historical-guide":
         print(json.dumps(guide_store(store, dt(args.as_of), args.series, args.source), indent=2))
