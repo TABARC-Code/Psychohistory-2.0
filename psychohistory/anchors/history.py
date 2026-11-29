@@ -1,8 +1,8 @@
 """Historical trajectory comparisons, isolated from production forecasts."""
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from itertools import pairwise
 from math import isfinite, log, sqrt
+from itertools import pairwise
 from statistics import median, pstdev, mean
 from collections import Counter
 

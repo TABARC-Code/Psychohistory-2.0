@@ -1,0 +1,155 @@
+[
+  {
+    "id": "nhis-wireless-2007-release",
+    "case": "us-telephone-substitution",
+    "domain": "technology",
+    "motifs": [
+      "substitution",
+      "silent_drift"
+    ],
+    "reference_end": "2007-12-31",
+    "published_on": "2008-05-13",
+    "source_url": "https://www.cdc.gov/nchs/data/nhis/earlyrelease/wireless200805_tables.htm",
+    "observation": "The second-half 2004 wireless-only household share was 6.1%, as reported in the July–December 2007 release tables.",
+    "hypotheses": [
+      "Migration to a substitute may precede incumbent retirement; survey composition and measurement changes may affect the observed share."
+    ],
+    "watch": [
+      "Substitute share",
+      "Retention",
+      "Dual use",
+      "Switching costs"
+    ],
+    "divergence": [
+      "Substitute share stalls",
+      "Dual use persists without incumbent abandonment"
+    ]
+  },
+  {
+    "id": "nhis-wireless-2010-release",
+    "case": "us-telephone-substitution",
+    "domain": "technology",
+    "motifs": [
+      "substitution",
+      "silent_drift"
+    ],
+    "reference_end": "2010-12-31",
+    "published_on": "2011-06-08",
+    "source_url": "https://www.cdc.gov/nchs/data/nhis/earlyrelease/wireless201106.htm",
+    "observation": "29.7% of US households had wireless-only telephone service during July–December 2010.",
+    "hypotheses": [
+      "A substitute can coexist with its incumbent before wider replacement; the share alone does not establish the cause."
+    ],
+    "watch": [
+      "Substitute share",
+      "Retention",
+      "Dual use",
+      "Switching costs"
+    ],
+    "divergence": [
+      "Substitute share stalls",
+      "Dual use persists without incumbent abandonment"
+    ]
+  },
+  {
+    "id": "ons-birth-count-2024",
+    "case": "england-wales-births-and-fertility-2024",
+    "domain": "demography",
+    "motifs": [
+      "measurement_divergence",
+      "slow_structure"
+    ],
+    "reference_end": "2024-12-31",
+    "published_on": "2025-07-01",
+    "source_url": "https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/livebirths/bulletins/birthsummarytablesenglandandwales/2024?outputType=chromeless",
+    "observation": "594,677 live births were recorded in 2024; fertility rates were not included in this release.",
+    "hypotheses": [
+      "Population exposure and fertility may produce different count and rate signals."
+    ],
+    "watch": [
+      "Age-specific fertility",
+      "Population exposure",
+      "Registration timing"
+    ],
+    "divergence": [
+      "Count movement is explained by changed exposure or reporting"
+    ]
+  },
+  {
+    "id": "ons-fertility-2024",
+    "case": "england-wales-births-and-fertility-2024",
+    "domain": "demography",
+    "motifs": [
+      "measurement_divergence",
+      "slow_structure"
+    ],
+    "reference_end": "2024-12-31",
+    "published_on": "2025-08-27",
+    "source_url": "https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/livebirths/bulletins/birthsummarytablesenglandandwales/2024refreshedpopulations/previous/v2",
+    "observation": "The 2024 total fertility rate was 1.41, compared with 1.42 in 2023.",
+    "hypotheses": [
+      "A count increase need not mean an increase in fertility; investigate age composition and exposure."
+    ],
+    "watch": [
+      "Age-specific fertility",
+      "Population exposure",
+      "Registration timing"
+    ],
+    "divergence": [
+      "The divergence disappears after consistent population and registration adjustments"
+    ]
+  },
+  {
+    "id": "uk-coal-end-2024",
+    "case": "uk-coal-electricity-substitution",
+    "domain": "energy",
+    "motifs": [
+      "substitution",
+      "structural_transition"
+    ],
+    "reference_end": "2024-12-31",
+    "published_on": "2025-02-27",
+    "source_url": "https://www.gov.uk/government/statistics/energy-trends-and-prices-statistical-release-27-february-2025/energy-trends-and-prices-statistical-release-27-february-2025",
+    "observation": "The February 2025 official statistics report that UK coal-fired electricity generation ceased at the end of September 2024.",
+    "hypotheses": [
+      "Policy, replacement capacity, costs and reliability may jointly determine an incumbent's retirement."
+    ],
+    "watch": [
+      "Installed replacement capacity",
+      "Utilisation",
+      "System adequacy",
+      "Policy milestones"
+    ],
+    "divergence": [
+      "Replacement capacity fails to meet demand",
+      "Retired capacity returns",
+      "Policy is reversed"
+    ]
+  },
+  {
+    "id": "wmo-ozone-assessment-2022",
+    "case": "ozone-recovery",
+    "domain": "environment",
+    "motifs": [
+      "recovery",
+      "delayed_response"
+    ],
+    "reference_end": "2022-12-31",
+    "published_on": "2023-01-09",
+    "source_url": "https://wmo.int/news/media-centre/ozone-layer-recovery-track-helping-avoid-global-warming-05degc",
+    "observation": "The international scientific assessment reported progress in upper-stratospheric ozone recovery following reductions in controlled ozone-depleting chemicals.",
+    "hypotheses": [
+      "Sustained reduction of an upstream pressure can allow delayed recovery; other atmospheric drivers may affect the response."
+    ],
+    "watch": [
+      "Atmospheric controlled substances",
+      "Regional ozone measurements",
+      "Policy compliance",
+      "Atmospheric disturbances"
+    ],
+    "divergence": [
+      "Upstream substances cease declining",
+      "Observed recovery diverges from independent scientific assessments"
+    ]
+  }
+]
