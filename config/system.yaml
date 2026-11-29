@@ -20,3 +20,10 @@ memetics:
     - common_broadcaster_or_event
     - algorithmic_amplification
     - sampling_or_measurement_artifact
+
+her:
+  admission: NOT_ADMITTED
+  validation: UNMEASURED
+  database: registry/her.db
+  unknown_availability: quarantine
+  predictive_input: false

@@ -1,0 +1,2 @@
+{"datum_id":"a","source":"synthetic","locator":"row 1","region":"A","observable":"count","year_min":-3000,"year_max":-2900,"available_at":"2026-01-01T00:00:00+00:00","status":"observed","value":2,"unit":"count","ancestry":["survey1"]}
+{"datum_id":"b","source":"synthetic","locator":"row 2","region":"B","observable":"count","year_min":-2900,"year_max":-2800,"available_at":"2026-01-01T00:00:00+00:00","status":"missing","value":null,"ancestry":["survey1"]}

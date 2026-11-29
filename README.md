@@ -52,6 +52,16 @@ psychohistory --db registry/psychohistory.db historical-guide --as-of 2026-11-29
 
 See [historical inference](docs/HISTORICAL_INTELLIGENCE.md).
 
+## Independent historical evidence (HER)
+
+HER retains historical observations, contradictions, uncertain dates and explicit missingness in a separate SQLite registry. Source recovery (ICOR), structural discrepancy (ICSD) and harmonic propagation (DHIM) are experimental diagnostics, not forecast inputs. See [HER](specification/HER_Sidecar.md).
+
+```bash
+psychohistory-her --db registry/her.db import --records examples/her/records.jsonl --manifest examples/her/manifest.json
+psychohistory-her --db registry/her.db verify
+psychohistory-her --db registry/her.db export --as-of 2026-11-29T00:00:00+00:00
+psychohistory-her benchmark
+```
 
 ## Harmonic influence and delayed transmission
 
