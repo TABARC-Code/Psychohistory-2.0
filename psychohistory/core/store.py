@@ -58,8 +58,10 @@ class Store:
         q = """SELECT observation_id,series,effective_at,available_at,value,source,
         vintage,revision_type,quality,pipeline_position,ancestry,evidence_role,
         content_ancestry,carrier,actor_id,community_id,semantic_variant
-        FROM observations WHERE available_at<=?"""
-        args = [as_of.isoformat()]
+        FROM observations WHERE 1=1"""
+        if as_of.tzinfo is None or as_of.utcoffset() is None:
+            raise ValueError('explicit timestamp offset required')
+        args = []
         if series:
             q += " AND series=?"
             args.append(series)
@@ -72,6 +74,7 @@ class Store:
                 r[13], r[14], r[15], r[16],
             )
             for r in self.db.execute(q, args)
+            if datetime.fromisoformat(r[3]) <= as_of
         ]
 
     def add_forecast(self, f: Forecast):

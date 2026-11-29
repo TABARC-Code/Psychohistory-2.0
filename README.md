@@ -41,3 +41,13 @@ The complete mathematical specification is maintained as a versioned project art
 G1 treats repeated or copied content as claim-relative evidence. Shared content ancestry reduces independence for truth, origin and attribution claims, but distinct reproductions remain observations of propagation, penetration, synchronisation, mutation, topology and coordination. Memetic social-resonance diagnostics treat repetition, parody, mutation, persistence, independent recreation and cross-community spread as behavioural telemetry; they do not equate repetition with endorsement or claim to directly measure a collective subconscious.
 
 Coordination and attribution are separate inference stages. A coordination result cannot by itself establish domestic or foreign-state manipulation. See `specification/MEMETIC_EVIDENCE_ADDENDUM.md`.
+
+## Historical intelligence research
+
+The historical guide reconstructs a monthly observation window, retrieves non-overlapping precedents whose outcomes were already known, and records opposing outcomes as counterexamples. It uses separate state and trajectory distance gates and abstains when evidence is insufficient. It never changes production forecast probabilities.
+
+```bash
+psychohistory --db registry/psychohistory.db historical-guide --as-of 2026-11-29T00:00:00+00:00 --series SERIES --source SOURCE
+```
+
+See [historical inference](docs/HISTORICAL_INTELLIGENCE.md).
