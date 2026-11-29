@@ -14,6 +14,7 @@ dev=["pytest>=8","ruff>=0.6"]
 
 [project.scripts]
 psychohistory="psychohistory.cli:main"
+psychohistory-her="psychohistory.sidecars.cli:main"
 
 [tool.setuptools.packages.find]
 include=["psychohistory*"]

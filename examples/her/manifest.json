@@ -1,0 +1,8 @@
+{
+  "dataset": "synthetic",
+  "version": "1",
+  "source_url": "urn:synthetic:fixture",
+  "licence": "synthetic fixture",
+  "coverage": "A and B",
+  "selection_rule": "all fixture rows"
+}
