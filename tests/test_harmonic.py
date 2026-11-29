@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import numpy as np
 import pytest
@@ -48,7 +48,7 @@ def test_driver_comparator():
 
 
 def T(i):
-    return datetime(2020, 1, 1, tzinfo=timezone.utc)+timedelta(days=i)
+    return datetime(2020, 1, 1, tzinfo=UTC)+timedelta(days=i)
 
 
 def data(noise=False):
