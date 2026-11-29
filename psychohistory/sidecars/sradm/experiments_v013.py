@@ -1,11 +1,10 @@
-# ruff: noqa: E401, E402, E701, E702, E731, E741, F401, F403, F405, F811, F841
 """Illustrative contrarian review of hypothetical software adoption; no empirical data."""
 from .contrarian import *
 from .psychohistory_sidecar import Diagnostic,sidecar
-from datetime import datetime,timedelta,timezone
+from datetime import datetime,timedelta,UTC
 from pathlib import Path
 
-T=datetime(2026,1,1,tzinfo=timezone.utc)
+T=datetime(2026,1,1,tzinfo=UTC)
 artifact=sidecar([Diagnostic('relative_cost_advantage',.4,'fraction',T,T,('synthetic-price-survey',),'12 months','invented price survey')],T,'software',synthetic=True)
 claim=Claim('software-example','primary analyst','A cheaper professional software alternative will produce substantial migration within 12 months.','software',T,'12 months',('price',),'opportunity',digest(artifact))
 # A prospective-style synthetic fixture. In real work these must be registered and independently gathered.

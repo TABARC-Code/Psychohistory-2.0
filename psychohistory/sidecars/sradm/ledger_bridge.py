@@ -1,9 +1,8 @@
-# ruff: noqa: E401, E402, E701, E702, E731, E741, F401, F403, F405, F811, F841
 """Read-only bridge to Psychohistory 2.4 SQLite schema; no prediction writes."""
 import sqlite3,json
 from contextlib import closing
 from pathlib import Path
-from datetime import datetime,timezone
+from datetime import datetime
 from math import isfinite
 from .psychohistory_sidecar import Diagnostic,sidecar
 

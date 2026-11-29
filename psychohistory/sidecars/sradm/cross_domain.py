@@ -1,5 +1,5 @@
-# ruff: noqa: E401, E402, E701, E702, E731, E741, F401, F403, F405, F811, F841
 """Dated, matched cross-domain replay; no production prediction or statistical admission."""
+from itertools import pairwise
 from dataclasses import dataclass
 from datetime import date,timedelta
 from math import isfinite,log
@@ -54,7 +54,7 @@ def select(rows,domain,as_of):
 
 
 def comparable(*rows):
-    return len({(r.domain,r.unit,r.regime) for r in rows})==1 and all(b.period==a.period+1 and b.available>a.available for a,b in zip(rows,rows[1:]))
+    return len({(r.domain,r.unit,r.regime) for r in rows})==1 and all(b.period==a.period+1 and b.available>a.available for a,b in pairwise(rows))
 
 
 def predict(rows,domain,as_of):

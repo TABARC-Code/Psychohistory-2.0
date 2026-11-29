@@ -1,4 +1,3 @@
-# ruff: noqa: E401, E402, E701, E702, E731, E741, F401, F403, F405, F811, F841
 """Signed transition diagnostics, not event probabilities or causal identification."""
 from dataclasses import dataclass
 from datetime import date
@@ -42,8 +41,7 @@ def transition(rows, as_of, *, share_threshold=2., volume_threshold=.05):
     elif delta<=-share_threshold and growth<=-volume_threshold: direction='CONTRACTION'
     elif abs(delta)<share_threshold and abs(growth)<volume_threshold: direction='NO_THRESHOLD_CROSSING'
     else: direction='MIXED'
-    return dict(status='CANDIDATE_DIAGNOSTIC',direction=direction,period=b.period,share_change_pp=delta,log_volume_growth=growth,ancestry=sorted({a.ancestry,b.ancestry}),predictive_input_allowed=False,
-                falsifier='Test denominator effects, capacity versus actual output, reporting revisions, and independent evidence of substitution. No causal claim.')
+    return {'status': 'CANDIDATE_DIAGNOSTIC', 'direction': direction, 'period': b.period, 'share_change_pp': delta, 'log_volume_growth': growth, 'ancestry': sorted({a.ancestry,b.ancestry}), 'predictive_input_allowed': False, 'falsifier': 'Test denominator effects, capacity versus actual output, reporting revisions, and independent evidence of substitution. No causal claim.'}
 
 def replay(rows, evaluation_as_of):
     eligible=first_releases(rows,evaluation_as_of); predictions=[]
@@ -55,6 +53,6 @@ def replay(rows, evaluation_as_of):
         p=b.share; drift=min(100,max(0,b.share+(b.share-a.share)))
         diagnostic=transition(rows,b.available)
         gated=drift if diagnostic.get('direction') in ('EXPANSION','CONTRACTION') else p
-        predictions.append(dict(origin=str(b.available),target_period=c.period,label_available=str(c.available),observed=c.share,persistence=p,drift=drift,gated_drift=gated,diagnostic=diagnostic))
+        predictions.append({'origin': str(b.available), 'target_period': c.period, 'label_available': str(c.available), 'observed': c.share, 'persistence': p, 'drift': drift, 'gated_drift': gated, 'diagnostic': diagnostic})
     mae={k:sum(abs(r[k]-r['observed']) for r in predictions)/len(predictions) for k in ('persistence','drift','gated_drift')} if predictions else {}
-    return dict(status='EXPLORATORY_REPLAY',predictions=predictions,mae_percentage_points=mae,admission='TEST_UNRESOLVED',warning='Manually transcribed reported values; source editions differ; small hindsight-selected case, threshold-gated drift is an exploratory heuristic, not a validated structural forecast; no independent holdout.')
+    return {'status': 'EXPLORATORY_REPLAY', 'predictions': predictions, 'mae_percentage_points': mae, 'admission': 'TEST_UNRESOLVED', 'warning': 'Manually transcribed reported values; source editions differ; small hindsight-selected case, threshold-gated drift is an exploratory heuristic, not a validated structural forecast; no independent holdout.'}

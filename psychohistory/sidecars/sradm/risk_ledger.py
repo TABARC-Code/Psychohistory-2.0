@@ -1,4 +1,3 @@
-# ruff: noqa: E401, E402, E701, E702, E731, E741, F401, F403, F405, F811, F841
 """Principal-only securitisation ledger; integer minor currency units, no double counting."""
 from dataclasses import dataclass
 from collections import defaultdict
@@ -42,7 +41,7 @@ class Ledger:
         if positions.get(seller,0) < principal: raise ValueError('Insufficient holding')
         positions[seller] -= principal
         positions[buyer] = positions.get(buyer,0)+principal
-        self._events.append(dict(type='transfer',tranche=tranche,seller=seller,buyer=buyer,principal=principal))
+        self._events.append({'type': 'transfer', 'tranche': tranche, 'seller': seller, 'buyer': buyer, 'principal': principal})
         self.reconcile()
 
     def write_down(self, loss):
@@ -61,7 +60,7 @@ class Ledger:
                 p[k]-=v; self._losses[k]+=v; allocated[k]+=v
             detail[name]=cuts; remaining-=take
         assert remaining==0
-        self._events.append(dict(type='write_down',loss=loss,allocation=detail))
+        self._events.append({'type': 'write_down', 'loss': loss, 'allocation': detail})
         self.reconcile()
         return dict(allocated)
 
@@ -78,8 +77,7 @@ class Ledger:
         holders=defaultdict(int)
         for p in self._positions.values():
             for k,v in p.items(): holders[k]+=v
-        return dict(pool=self.pool_id,original=self.original,outstanding=self.outstanding,
-                    positions=copy.deepcopy(self._positions),holders=dict(holders),losses=dict(self._losses),events=copy.deepcopy(self._events))
+        return {'pool': self.pool_id, 'original': self.original, 'outstanding': self.outstanding, 'positions': copy.deepcopy(self._positions), 'holders': dict(holders), 'losses': dict(self._losses), 'events': copy.deepcopy(self._events)}
 
 
 def aggregate(ledgers):
@@ -89,4 +87,4 @@ def aggregate(ledgers):
         seen.add(ledger.pool_id); ledger.reconcile(); report=ledger.report()
         for k,v in report['holders'].items(): holders[k]+=v
         for k,v in report['losses'].items(): losses[k]+=v
-    return dict(holders=dict(holders),losses=dict(losses))
+    return {'holders': dict(holders), 'losses': dict(losses)}

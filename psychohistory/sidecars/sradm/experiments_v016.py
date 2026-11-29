@@ -1,4 +1,3 @@
-# ruff: noqa: E401, E402, E701, E702, E731, E741, F401, F403, F405, F811, F841
 from datetime import date,timedelta
 from random import Random
 from pathlib import Path

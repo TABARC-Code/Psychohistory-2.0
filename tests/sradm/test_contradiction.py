@@ -1,4 +1,3 @@
-# ruff: noqa: E401, E402, E701, E702, E731, E741, F401, F403, F405, F811, F841
 import unittest
 from datetime import date
 from psychohistory.sidecars.sradm.discovery import Observation
@@ -11,7 +10,7 @@ def rows(anomaly=True):
         d=shift_month(date(2001,1,1),i); x=10+i%11; y=2*x+((i*7)%5-2)*.2+(30 if anomaly and i==59 else 0)
         for s,v in [('x',x),('y',y)]: out.append(Observation(s,d,d,v,'synthetic','a'*64))
     return out
-P=[dict(id='x-y',x='x',y='y',transform='level')]
+P=[{'id': 'x-y', 'x': 'x', 'y': 'y', 'transform': 'level'}]
 class TestContradiction(unittest.TestCase):
     def test_anomaly(self):
         r=screen(rows(),D,P)[0]; self.assertEqual(r['status'],'investigate'); self.assertEqual(r['causal_status'],'unidentified'); self.assertGreater(r['residual'],25)

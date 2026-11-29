@@ -1,7 +1,6 @@
-# ruff: noqa: E401, E402, E701, E702, E731, E741, F401, F403, F405, F811, F841
 import unittest
 from datetime import date
-from psychohistory.sidecars.sradm.theory_learning import Theory,hypotheses,Protocol,learn
+from psychohistory.sidecars.sradm.theory_learning import Theory,hypotheses,Protocol
 from psychohistory.sidecars.sradm.experiments_v016 import experiment
 
 class TheoryLearningTests(unittest.TestCase):

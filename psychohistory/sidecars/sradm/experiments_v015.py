@@ -1,5 +1,4 @@
-# ruff: noqa: E401, E402, E701, E702, E731, E741, F401, F403, F405, F811, F841
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta, UTC
 from math import sin, pi
 from random import Random
 from pathlib import Path
@@ -7,7 +6,7 @@ import json
 from .market_watch import Record, METRICS, screen
 from .recurrence import Protocol
 
-START=datetime(2020,1,1,tzinfo=timezone.utc)
+START=datetime(2020,1,1,tzinfo=UTC)
 
 def fixture(domain, values, n=120):
     rng=Random(15); rows=[]

@@ -1,15 +1,14 @@
-# ruff: noqa: E401, E402, E701, E702, E731, E741, F401, F403, F405, F811, F841
 import unittest
 from dataclasses import replace
 from datetime import timedelta
-from psychohistory.sidecars.sradm.market_watch import screen, Record
+from psychohistory.sidecars.sradm.market_watch import screen
 from psychohistory.sidecars.sradm.experiments_v015 import fixture, CASES, START
 from psychohistory.sidecars.sradm.recurrence import Protocol
 
 class Watch(unittest.TestCase):
     def run_case(self,d='short_selling',rows=None,**kw):
         if rows is None:rows=fixture(d,CASES[d])
-        args=dict(as_of=START+timedelta(weeks=120),current_period=119,reference_periods=119,evidence_mode='synthetic');args.update(kw)
+        args={'as_of': START+timedelta(weeks=120), 'current_period': 119, 'reference_periods': 119, 'evidence_mode': 'synthetic'};args.update(kw)
         return screen(rows,**args)
     def test_all_domains(self):
         for d in CASES:self.assertFalse(self.run_case(d)['predictive_input_allowed'])

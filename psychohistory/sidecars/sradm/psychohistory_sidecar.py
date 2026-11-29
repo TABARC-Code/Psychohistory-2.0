@@ -1,4 +1,3 @@
-# ruff: noqa: E401, E402, E701, E702, E731, E741, F401, F403, F405, F811, F841
 """Candidate sidecar envelope; deliberately no predictive output or promotion path."""
 from dataclasses import dataclass
 from datetime import datetime

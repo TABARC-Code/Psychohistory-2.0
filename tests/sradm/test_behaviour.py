@@ -1,15 +1,14 @@
-# ruff: noqa: E401, E402, E701, E702, E731, E741, F401, F403, F405, F811, F841
-import unittest, math
+import unittest
 from psychohistory.sidecars.sradm.behaviour import Household,Bank,Month,Policy,payment,simulate,synthetic_population,experiment
 
 class BehaviourTests(unittest.TestCase):
     def hh(self,**kw):
-        values=dict(id='H',bank='B',balance=1200,home=2000,income=500,essentials=100,savings=0,rate=0,term=12,reset_month=None)
+        values={'id': 'H', 'bank': 'B', 'balance': 1200, 'home': 2000, 'income': 500, 'essentials': 100, 'savings': 0, 'rate': 0, 'term': 12, 'reset_month': None}
         values.update(kw); return Household(**values)
     def month(self,**kw):
-        values=dict(job_loss=0,rehire=1); values.update(kw); return Month(**values)
+        values={'job_loss': 0, 'rehire': 1}; values.update(kw); return Month(**values)
     def policy(self,**kw):
-        values=dict(prepay_rate=0,job_feedback=0,deposit_feedback=0); values.update(kw); return Policy(**values)
+        values={'prepay_rate': 0, 'job_feedback': 0, 'deposit_feedback': 0}; values.update(kw); return Policy(**values)
     def run_one(self,h=None,b=None,months=None,p=None):
         return simulate([h or self.hh()],[b or Bank('B',500,1000)],months or [self.month()],p or self.policy())
     def test_zero_rate(self): self.assertEqual(payment(1200,0,12),100)

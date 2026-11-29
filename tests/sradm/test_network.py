@@ -1,4 +1,3 @@
-# ruff: noqa: E401, E402, E701, E702, E731, E741, F401, F403, F405, F811, F841
 import unittest
 from datetime import date
 from psychohistory.sidecars.sradm.network import Edge,simulate
@@ -19,7 +18,7 @@ class TestNetwork(unittest.TestCase):
         self.assertEqual(r['history'][-1]['nodes']['b']['midpoint'],.5)
     def test_interval(self):
         r=simulate(['a','b'],[edge('a','b',.2,.8)],{'a':.5},D)
-        self.assertEqual(r['history'][-1]['nodes']['b'],dict(lower=.1,midpoint=.25,upper=.4))
+        self.assertEqual(r['history'][-1]['nodes']['b'],{'lower': .1, 'midpoint': .25, 'upper': .4})
     def test_signed(self):
         r=simulate(['a','b'],[edge('a','b',-.8,-.2)],{'a':.5,'b':.6},D)
         z=r['history'][-1]['nodes']['b']; self.assertAlmostEqual(z['lower'],.2); self.assertAlmostEqual(z['upper'],.5)

@@ -1,6 +1,6 @@
 """Evidence-bound theory learning and nine-part review. Research only."""
 from dataclasses import asdict
-from datetime import date, datetime, timezone
+from datetime import date, datetime, UTC
 from hashlib import sha256
 import json
 import sqlite3
@@ -53,7 +53,7 @@ def candidate(cases, theories, protocol, *, domain, outcome_contract, author, as
               evidence_mode, case_evidence):
     """Bind the result to matured cases and their asserted provenance; no future labels."""
     _aware(as_of)
-    as_of = as_of.astimezone(timezone.utc)
+    as_of = as_of.astimezone(UTC)
     if as_of.date() != protocol.evaluation_as_of or not all(isinstance(s, str) and s.strip() for s in (domain, outcome_contract, author)):
         raise ValueError('Candidate requires UTC evaluation date, author and outcome contract')
     if evidence_mode not in ('synthetic', 'retrospective', 'prospective'):
@@ -67,7 +67,7 @@ def candidate(cases, theories, protocol, *, domain, outcome_contract, author, as
         if key not in case_evidence:
             raise ValueError('Missing case evidence')
         ev = case_evidence[key]
-        if ev.available_at > as_of or ev.available_at.astimezone(timezone.utc).date() != row.label_available:
+        if ev.available_at > as_of or ev.available_at.astimezone(UTC).date() != row.label_available:
             raise ValueError('Case evidence not available on stated label date')
         if ev.source.strip().casefold() != row.source.strip().casefold():
             raise ValueError('Case evidence source mismatch')
@@ -133,7 +133,7 @@ class ResearchRegistry:
         _aware(registered_at)
         if not experiment_id or not contract or mode not in ('synthetic', 'retrospective', 'prospective'):
             raise ValueError('Invalid experiment reservation')
-        now = registered_at.astimezone(timezone.utc)
+        now = registered_at.astimezone(UTC)
         start, end = protocol.confirmation_start.isoformat(), protocol.evaluation_as_of.isoformat()
         if mode == 'prospective' and now.date() >= protocol.confirmation_start:
             raise ValueError('Prospective reservation must precede confirmation')

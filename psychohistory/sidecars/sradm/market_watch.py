@@ -1,10 +1,10 @@
-# ruff: noqa: E401, E402, E701, E702, E731, E741, F401, F403, F405, F811, F841
 """Cross-domain screening. Diagnostics only; no trade signals or predictive admission."""
-from dataclasses import dataclass, asdict
+from itertools import pairwise
+from dataclasses import dataclass
 from datetime import datetime
 from math import isfinite
 from statistics import median
-from .recurrence import Observation, Protocol, evaluate
+from .recurrence import Observation, Protocol as Protocol, evaluate
 from .contrarian import digest, _aware
 
 @dataclass(frozen=True)
@@ -99,7 +99,7 @@ def screen(records, *, as_of, current_period, reference_periods, protocol=None, 
     domain,entity,cadence=records[0].domain,records[0].entity,records[0].cadence
     results={}
     for rule in PROFILES[domain]:
-        def value(p):
+        def value(p, rule=rule):
             a=lookup.get((rule.numerator,p)); b=lookup.get((rule.denominator,p)) if rule.denominator else None
             if a is None or (rule.denominator and (b is None or b.value<=0 or a.regime!=b.regime or a.effective_at!=b.effective_at)):return None
             val=a.value/b.value if b else a.value
@@ -118,7 +118,7 @@ def screen(records, *, as_of, current_period, reference_periods, protocol=None, 
         row.update(status='INVESTIGATION_CANDIDATE' if max(rank,reverse_rank)>=.95 else 'NO_SCREENING_THRESHOLD',tail='EXPECTED_DIRECTION' if rank>=.95 else 'REVERSE_DIRECTION' if reverse_rank>=.95 else 'NEITHER',reverse_empirical_rank=reverse_rank,current=cur[0],reference_median=median(ref),signed_empirical_rank=rank,ancestry=sorted({x for v in vals+[cur] for x in v[3]}),sources=sorted({x for v in vals+[cur] for x in v[4]}))
         if protocol:
             obs=[Observation(p,v[0],v[2],rule.name,v[1],'|'.join(v[4]),digest(v[3])) for p,v in zip(range(current_period-reference_periods,current_period+1),vals+[cur])]
-            if evidence_mode=='dated' and any(a.available_at>=b.available_at for a,b in zip(obs,obs[1:])):
+            if evidence_mode=='dated' and any(a.available_at>=b.available_at for a,b in pairwise(obs)):
                 row['recurrence']={'status':'UNRESOLVED_RELEASE_ORDER'}
             else:row['recurrence']=evaluate(obs,protocol,as_of,evidence_mode=evidence_mode)
         results[rule.name]=row

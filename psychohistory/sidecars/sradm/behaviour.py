@@ -1,4 +1,3 @@
-# ruff: noqa: E401, E402, E701, E702, E731, E741, F401, F403, F405, F811, F841
 """Monthly household/bank simulation. Synthetic conditional scenarios, not forecasts."""
 from dataclasses import dataclass, asdict
 from math import isfinite, expm1, log1p, ceil
@@ -101,11 +100,11 @@ def simulate(households,banks,months,policy=Policy(),*,seed=42):
         for h in hs: loans[h.bank]+=h.balance
         return loans
     def snapshot(loans):
-        return {k:dict(cash=b.cash,loans=loans[k],deposits=b.deposits,emergency_debt=b.emergency_debt,equity=b.cash+loans[k]-b.deposits-b.emergency_debt,tightening=b.tightening) for k,b in bs.items()}
+        return {k:{'cash': b.cash, 'loans': loans[k], 'deposits': b.deposits, 'emergency_debt': b.emergency_debt, 'equity': b.cash+loans[k]-b.deposits-b.emergency_debt, 'tightening': b.tightening} for k,b in bs.items()}
     initial=snapshot(loan_totals()); history=[]; cum_loss=0.; cum_default_exposure=0.
     for t,m in enumerate(months,1):
-        before=snapshot(loan_totals()); flows={k:dict(interest=0.,payments=0.,prepayments=0.,recovery=0.,loss=0.,default_exposure=0.,withdrawal=0.,withdrawal_requested=0.,support=0.) for k in bs}
-        events=dict(default=0,prepaid=0,matured=0,reset=0,short_payment=0); payment_ratios=[]; aid_total=0.; unmet_essentials=0.
+        before=snapshot(loan_totals()); flows={k:{'interest': 0., 'payments': 0., 'prepayments': 0., 'recovery': 0., 'loss': 0., 'default_exposure': 0., 'withdrawal': 0., 'withdrawal_requested': 0., 'support': 0.} for k in bs}
+        events={'default': 0, 'prepaid': 0, 'matured': 0, 'reset': 0, 'short_payment': 0}; payment_ratios=[]; aid_total=0.; unmet_essentials=0.
         # Common random draws by sorted household/month; even exited households consume draws.
         for h in hs:
             job_draw,prepay_draw=rng.random(),rng.random()
@@ -162,8 +161,8 @@ def simulate(households,banks,months,policy=Policy(),*,seed=42):
         cum_loss+=sum(f['loss'] for f in flows.values()); cum_default_exposure+=sum(f['default_exposure'] for f in flows.values())
         counts={s:sum(h.status==s for h in hs) for s in ('active','default','prepaid','matured')}
         ratios=sorted(x for x in payment_ratios if x is not None)
-        history.append(dict(month=t,events=events,counts=counts,unemployed_active=sum(h.status=='active' and not h.employed for h in hs),payment_income_p90=ratios[max(0,ceil(.9*len(ratios))-1)] if ratios else None,zero_income_payment_ratios=sum(x is None for x in payment_ratios),cumulative_credit_loss=cum_loss,cumulative_default_exposure=cum_default_exposure,aid=aid_total,unmet_essentials=unmet_essentials,banks=after,flows=flows,unmet_withdrawals=sum(f['withdrawal_requested']-f['withdrawal'] for f in flows.values()),max_ledger_error=max(errors.values())))
-    return dict(seed=seed,initial_households=initial_n,initial_principal=initial_balance,initial_banks=initial,policy=asdict(policy),history=history,warning='Synthetic conditional simulation; event rates are not calibrated forecasts. External cash flows, no new lending or resolution.')
+        history.append({'month': t, 'events': events, 'counts': counts, 'unemployed_active': sum(h.status=='active' and not h.employed for h in hs), 'payment_income_p90': ratios[max(0,ceil(.9*len(ratios))-1)] if ratios else None, 'zero_income_payment_ratios': sum(x is None for x in payment_ratios), 'cumulative_credit_loss': cum_loss, 'cumulative_default_exposure': cum_default_exposure, 'aid': aid_total, 'unmet_essentials': unmet_essentials, 'banks': after, 'flows': flows, 'unmet_withdrawals': sum(f['withdrawal_requested']-f['withdrawal'] for f in flows.values()), 'max_ledger_error': max(errors.values())})
+    return {'seed': seed, 'initial_households': initial_n, 'initial_principal': initial_balance, 'initial_banks': initial, 'policy': asdict(policy), 'history': history, 'warning': 'Synthetic conditional simulation; event rates are not calibrated forecasts. External cash flows, no new lending or resolution.'}
 
 
 def synthetic_population(n=600,seed=1729,*,fragile_initial=False):
@@ -184,7 +183,7 @@ def experiment(n=600,seed=42,*,fragile_initial=False):
     hs,bs=synthetic_population(n,fragile_initial=fragile_initial)
     base=[Month(benchmark=.035) for _ in range(24)]
     shock=[Month(benchmark=.085 if t>=5 else .035,house_growth=-.015 if 5<=t<=16 else 0.,job_loss=.035 if 5<=t<=16 else .005,rehire=.10 if 5<=t<=16 else .2,withdrawal=.025 if 5<=t<=12 else 0.) for t in range(1,25)]
-    return dict(baseline=simulate(hs,bs,base,seed=seed),shock=simulate(hs,bs,shock,seed=seed),liquidity_support=simulate(hs,bs,shock,Policy(emergency_limit=5_000_000),seed=seed),household_aid=simulate(hs,bs,shock,Policy(aid=900),seed=seed),no_job_deposit_feedback=simulate(hs,bs,shock,Policy(job_feedback=0,deposit_feedback=0),seed=seed))
+    return {'baseline': simulate(hs,bs,base,seed=seed), 'shock': simulate(hs,bs,shock,seed=seed), 'liquidity_support': simulate(hs,bs,shock,Policy(emergency_limit=5_000_000),seed=seed), 'household_aid': simulate(hs,bs,shock,Policy(aid=900),seed=seed), 'no_job_deposit_feedback': simulate(hs,bs,shock,Policy(job_feedback=0,deposit_feedback=0),seed=seed)}
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__); p.add_argument('--households',type=int,default=600); p.add_argument('--seed',type=int,default=42); p.add_argument('--output',type=Path); p.add_argument('--fragile-initial',action='store_true'); a=p.parse_args()

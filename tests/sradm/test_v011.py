@@ -1,6 +1,5 @@
-# ruff: noqa: E401, E402, E701, E702, E731, E741, F401, F403, F405, F811, F841
 import unittest,tempfile
-from datetime import datetime,timezone,timedelta
+from datetime import datetime,UTC,timedelta
 from pathlib import Path
 from psychohistory.sidecars.sradm.consequences import Link,propagate,ablate
 from psychohistory.sidecars.sradm.ledger_transitions import annual_transition
@@ -51,7 +50,7 @@ class LedgerTransitions(unittest.TestCase):
         self.tmp=tempfile.TemporaryDirectory();self.p=Path(self.tmp.name)/'db';self.store=Store(self.p)
     def tearDown(self):self.store.db.close();self.tmp.cleanup()
     def add(self,y,s,v,*,delay=30,vintage='first',quality=1.,suffix=''):
-        t=datetime(y,12,31,tzinfo=timezone.utc);self.store.add_observation(Observation(f'{y}:{s}:{suffix}',s,t,t+timedelta(days=delay),v,'source',vintage=vintage,quality=quality,ancestry=(f'root:{y}',)))
+        t=datetime(y,12,31,tzinfo=UTC);self.store.add_observation(Observation(f'{y}:{s}:{suffix}',s,t,t+timedelta(days=delay),v,'source',vintage=vintage,quality=quality,ancestry=(f'root:{y}',)))
     def base(self):
         for y,s,v in [(2020,20,100),(2021,25,120)]:self.add(y,'s',s);self.add(y,'v',v)
     def read(self,**kw):return annual_transition(self.p,T,'domain','s','v','units',**kw)

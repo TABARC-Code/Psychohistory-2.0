@@ -1,8 +1,7 @@
-# ruff: noqa: E401, E402, E701, E702, E731, E741, F401, F403, F405, F811, F841
 """SRADM research prototype. No crisis probabilities are inferred from exposure."""
 from dataclasses import dataclass
 from datetime import date
-from math import isfinite, sqrt
+from math import isfinite
 from statistics import median
 import csv, json, argparse
 from pathlib import Path
@@ -111,10 +110,7 @@ def forecast_metrics(pairs, threshold, false_negative_cost=1, false_positive_cos
             else: fp+=1
         elif y: fn+=1
         else: tn+=1
-    return dict(tp=tp,fp=fp,tn=tn,fn=fn,brier=brier/len(pairs),
-        loss=(false_negative_cost*fn+false_positive_cost*fp)/len(pairs),
-        precision=tp/(tp+fp) if tp+fp else None,
-        recall=tp/(tp+fn) if tp+fn else None)
+    return {'tp': tp, 'fp': fp, 'tn': tn, 'fn': fn, 'brier': brier/len(pairs), 'loss': (false_negative_cost*fn+false_positive_cost*fp)/len(pairs), 'precision': tp/(tp+fp) if tp+fp else None, 'recall': tp/(tp+fn) if tp+fn else None}
 
 
 def load(path):

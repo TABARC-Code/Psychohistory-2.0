@@ -1,11 +1,10 @@
-# ruff: noqa: E401, E402, E701, E702, E731, E741, F401, F403, F405, F811, F841
 import unittest, json
 from datetime import date
-from psychohistory.sidecars.sradm.discovery import Observation, snapshot, parse_fred, discover, shift_month
+from psychohistory.sidecars.sradm.discovery import Observation, snapshot, parse_fred, discover
 D=date(2005,12,31)
 def row(s,month,value,vintage=D):
     return Observation(s,date(2005,month,1),vintage,value,'fixture','a'*64)
-RULE=dict(id='r',numerator='x',direction=1,hypothesis='test',falsifier='test')
+RULE={'id': 'r', 'numerator': 'x', 'direction': 1, 'hypothesis': 'test', 'falsifier': 'test'}
 class DiscoveryTests(unittest.TestCase):
     def test_revision(self):
         rows=[row('x',1,1),row('x',1,999,date(2006,1,1))]
@@ -31,7 +30,7 @@ class DiscoveryTests(unittest.TestCase):
         rows=[row('other',i,i%3+1) for i in range(1,12)]+[row('other',12,-20)]
         self.assertEqual(discover(rows,D,[],scan_unregistered=True)[0]['status'],'investigate')
     def payload(self):
-        return dict(realtime_start=str(D),realtime_end=str(D),offset=0,count=1,observations=[dict(realtime_start=str(D),realtime_end=str(D),date='2005-01-01',value='.')])
+        return {'realtime_start': str(D), 'realtime_end': str(D), 'offset': 0, 'count': 1, 'observations': [{'realtime_start': str(D), 'realtime_end': str(D), 'date': '2005-01-01', 'value': '.'}]}
     def test_fred_missing(self):
         self.assertIsNone(parse_fred(json.dumps(self.payload()).encode(),'x',D)[0].value)
     def test_wrong_vintage(self):

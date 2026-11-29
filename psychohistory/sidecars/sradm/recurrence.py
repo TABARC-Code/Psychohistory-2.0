@@ -1,8 +1,8 @@
-# ruff: noqa: E401, E402, E701, E702, E731, E741, F401, F403, F405, F811, F841
 """Historical recurrence diagnostic. No causal identification or predictive admission."""
+from itertools import pairwise
 from dataclasses import dataclass, asdict
 from datetime import datetime
-from math import sin, cos, pi, isfinite, sqrt
+from math import sin, cos, pi, isfinite
 from statistics import mean
 from .contrarian import digest, _aware
 
@@ -68,11 +68,11 @@ def evaluate(rows, protocol, as_of, *, evidence_mode):
     rows=sorted(rows,key=lambda r:r.period)
     if not rows: raise ValueError('No observations')
     if any(r.available_at>as_of for r in rows): raise ValueError('Future evidence')
-    if len({(r.series,r.regime) for r in rows})!=1 or any(b.period!=a.period+1 for a,b in zip(rows,rows[1:])): raise ValueError('Incompatible regime or irregular/duplicate periods')
+    if len({(r.series,r.regime) for r in rows})!=1 or any(b.period!=a.period+1 for a,b in pairwise(rows)): raise ValueError('Incompatible regime or irregular/duplicate periods')
     n=protocol.train_size; v=protocol.validation_size; k=n-v
     base={'evidence_mode':evidence_mode,'as_of':as_of.isoformat(),'protocol':asdict(protocol),'protocol_digest':digest(protocol),'series':rows[0].series,'regime':rows[0].regime,'ancestry':sorted({r.ancestry for r in rows}),'data_digest':digest(rows),'predictive_input_allowed':False}
     if k<4 or n>=len(rows):return {**base,'status':'INSUFFICIENT_HISTORY'}
-    if evidence_mode=='dated' and any(a.available_at>=b.available_at for a,b in zip(rows,rows[1:])):raise ValueError('Dated replay requires strictly ordered release times')
+    if evidence_mode=='dated' and any(a.available_at>=b.available_at for a,b in pairwise(rows)):raise ValueError('Dated replay requires strictly ordered release times')
     y=[r.value for r in rows]; h=len(y)-n
     eligible=[p for p in protocol.periods if k>=3*p and v>=p and h>=2*p]
     if not eligible:return {**base,'status':'INSUFFICIENT_CYCLES','eligible_periods':[]}
@@ -95,7 +95,7 @@ def evaluate(rows, protocol, as_of, *, evidence_mode):
     return {**base,'status':status,'selected_period':p,'validation_mae':scores,'holdout_size':h,'mae':losses,'strongest_rival':rival,'relative_gain':gain,'both_halves_win':coherent,'block_mae':blocks,'predictions':predictions,'actual':actual,'limitations':'Fixed harmonic recurrence vs descriptive comparators; no valid statistical null, causal proof, independently authenticated vintages or admission.'}
 
 # Historical recurrence is a ninth review gate, not a replacement for eight legacy tests.
-from .contrarian import Claim, Evidence, Challenge, Finding
+from .contrarian import Claim as Claim, Evidence as Evidence, Challenge as Challenge, Finding as Finding
 
 def recurrence_question(claim):
     return {'mechanism':'recurrence','claim_digest':digest(claim),'question':'What historical mechanisms recur, and what comparable episodes did not recur? Could an apparent cycle instead be trend, autocorrelation, coincidence, a measurement break or a changed regime?','required':'Compare matched recurrence and non-recurrence episodes; test chronology, alternatives and changed conditions.'}

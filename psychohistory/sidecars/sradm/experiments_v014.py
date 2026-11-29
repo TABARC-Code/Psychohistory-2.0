@@ -1,10 +1,9 @@
-# ruff: noqa: E401, E402, E701, E702, E731, E741, F401, F403, F405, F811, F841
 import csv,json,random
-from datetime import datetime,timezone,timedelta
+from datetime import datetime,UTC,timedelta
 from math import sin,pi
 from pathlib import Path
 from .recurrence import Observation,Protocol,evaluate
-T=datetime(2026,11,29,tzinfo=timezone.utc)
+T=datetime(2026,11,29,tzinfo=UTC)
 P=Protocol((4,6,8,10,12),72,24)
 def synthetic(mode,seed):
     rng=random.Random(seed); out=[]; last=0
@@ -22,7 +21,8 @@ def run():
     reports={mode:[evaluate(synthetic(mode,seed),P,T,evidence_mode='synthetic') for seed in range(40)] for mode in ('cycle','phase_break','trend','persistent_noise')}
     summary={m:{'runs':len(rs),'cycle_candidates':sum(r['status']=='CYCLE_CANDIDATE' for r in rs),'correct_period_8':sum(r['selected_period']==8 for r in rs),'mean_gain':sum(r['relative_gain'] for r in rs if r['relative_gain'] is not None)/len(rs)} for m,rs in reports.items()}
     fdic={}
-    rows=list(csv.DictReader(open(Path(__file__).resolve().parent / 'data/fdic_annual.csv')))
+    with (Path(__file__).resolve().parent / 'data/fdic_annual.csv').open() as source:
+        rows=list(csv.DictReader(source))
     for key in ('failures','failed_bank_assets_usd_bn'):
         data=[Observation(int(r['year']),float(r[key]),T,key,'retrospective_series',r['source'],'fdic-annual-compiled') for r in rows]
         fdic[key]=evaluate(data,Protocol((3,4,5,6,8,10,12,16),15,4),T,evidence_mode='retrospective')

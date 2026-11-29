@@ -1,6 +1,5 @@
-# ruff: noqa: E401, E402, E701, E702, E731, E741, F401, F403, F405, F811, F841
 """Synthetic software-disruption scenario and native ledger replay of prior IRENA data."""
-from datetime import datetime,timezone,timedelta
+from datetime import datetime,UTC,timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import json
@@ -8,7 +7,6 @@ from .consequences import Link,ablate
 from .ledger_transitions import annual_transition
 from .transitions import read_releases
 
-UTC=timezone.utc
 T=datetime(2025,1,1,tzinfo=UTC)
 NODES={'alternative_capability':'software','switching':'software','incumbent_revenue':'software','training_demand':'education','service_creation':'business','compatibility_friction':'software','creator_access':'culture'}
 

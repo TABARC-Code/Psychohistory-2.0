@@ -1,6 +1,5 @@
-# ruff: noqa: E401, E402, E701, E702, E731, E741, F401, F403, F405, F811, F841
 """Execute annual transition diagnostics directly on the native read-only ledger."""
-from datetime import timezone
+from datetime import UTC
 from math import isfinite,log
 from .ledger_bridge import read_observations
 from .psychohistory_sidecar import Diagnostic,sidecar
@@ -12,7 +11,7 @@ def annual_transition(path, as_of, domain, share_series, volume_series, volume_u
     rows=read_observations(path,as_of); selected={}
     for r in rows:
         if r.series not in (share_series,volume_series) or r.vintage not in ('first','first_release') or r.revision_type!='none':continue
-        t=r.effective_at.astimezone(timezone.utc)
+        t=r.effective_at.astimezone(UTC)
         if (t.month,t.day)!=(12,31):raise ValueError('Annual period must use UTC year end')
         key=(r.series,t.year)
         if key in selected and selected[key]!=r:raise ValueError('Multiple original releases for period')

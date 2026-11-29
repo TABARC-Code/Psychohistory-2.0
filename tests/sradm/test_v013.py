@@ -1,10 +1,9 @@
-# ruff: noqa: E401, E402, E701, E702, E731, E741, F401, F403, F405, F811, F841
 import unittest,json
-from datetime import datetime,timedelta,timezone
+from datetime import datetime,timedelta,UTC
 from dataclasses import replace
 from psychohistory.sidecars.sradm.contrarian import *
 
-T=datetime(2026,1,1,tzinfo=timezone.utc)
+T=datetime(2026,1,1,tzinfo=UTC)
 class Contrarian(unittest.TestCase):
     def setUp(self):
         self.art={'domain':'energy','as_of':T.isoformat(),'admission':'CANDIDATE','predictive_input_allowed':False,'transition':{'direction':'EXPANSION'}}

@@ -1,4 +1,3 @@
-# ruff: noqa: E401, E402, E701, E702, E731, E741, F401, F403, F405, F811, F841
 """Chronological theory selection, confirmation and monitoring. Research only."""
 from dataclasses import dataclass, asdict
 from datetime import date
@@ -53,14 +52,14 @@ def learn(cases,theories,p):
     conf=[r for r in rows if p.confirmation_start<=r.origin<p.monitoring_start and r.label_available<p.monitoring_start]
     mon=[r for r in rows if p.monitoring_start<=r.origin<=p.evaluation_as_of and r.label_available<=p.evaluation_as_of]
     config=json.dumps({'protocol':asdict(p),'theories':[asdict(t) for t in ts]},sort_keys=True,default=str)
-    out={'protocol_sha256':sha256(config.encode()).hexdigest(),'protocol':json.loads(config),'counts':dict(train=len(train),development=len(dev),confirmation=len(conf),monitoring=len(mon)),'predictive_input_allowed':False,'contrarian_review':'REQUIRED','status':'UNRESOLVED','selected':None}
+    out={'protocol_sha256':sha256(config.encode()).hexdigest(),'protocol':json.loads(config),'counts':{'train': len(train), 'development': len(dev), 'confirmation': len(conf), 'monitoring': len(mon)},'predictive_input_allowed':False,'contrarian_review':'REQUIRED','status':'UNRESOLVED','selected':None}
     if len(train)<p.minimum or len({r.outcome for r in train})<2: return out
     baseline=fit_logistic(train,p.baseline); rate=(sum(r.outcome for r in train)+1)/(len(train)+2)
     models={t.name:fit_logistic(train,p.baseline+t.features) for t in ts}
     def scores(group,model):
         if len(group)<p.minimum or len({r.outcome for r in group})<2: return None
         b=mean((baseline(r.features)-r.outcome)**2 for r in group); c=mean((model(r.features)-r.outcome)**2 for r in group); a=mean((rate-r.outcome)**2 for r in group)
-        return dict(baseline=b,base_rate=a,theory=c,gain=min(b,a)-c)
+        return {'baseline': b, 'base_rate': a, 'theory': c, 'gain': min(b,a)-c}
     dev_scores={name:scores(dev,m) for name,m in models.items()}; out['development']=dev_scores
     if any(s is None for s in dev_scores.values()): return out
     eligible=[name for name,s in dev_scores.items() if s['gain']>=p.min_gain]

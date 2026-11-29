@@ -1,6 +1,5 @@
-# ruff: noqa: E401, E402, E701, E702, E731, E741, F401, F403, F405, F811, F841
 import unittest
-from datetime import date, datetime, timezone, timedelta
+from datetime import date, datetime, UTC, timedelta
 from dataclasses import replace
 from psychohistory.sidecars.sradm.falsification import Protocol,frozen_evaluate,paired_blocks
 from psychohistory.sidecars.sradm.experiments_v09 import generate
@@ -34,7 +33,7 @@ class FalsificationTests(unittest.TestCase):
 
 class SidecarTests(unittest.TestCase):
     def setUp(self):
-        self.t=datetime(2005,7,1,tzinfo=timezone.utc);self.d=Diagnostic('x',.7,'share',self.t,self.t,('raw:1','raw:1'),'4 months','fixture')
+        self.t=datetime(2005,7,1,tzinfo=UTC);self.d=Diagnostic('x',.7,'share',self.t,self.t,('raw:1','raw:1'),'4 months','fixture')
     def test_no_hazard(self):
         r=sidecar([self.d],self.t,'finance',synthetic=True); self.assertNotIn('hazard',r['output']);self.assertEqual(r['admission'],'CANDIDATE');self.assertEqual(r['validation']['brier'],'UNMEASURED')
     def test_future(self): self.assertRaises(ValueError,sidecar,[replace(self.d,available_at=self.t+timedelta(days=1))],self.t,'finance')

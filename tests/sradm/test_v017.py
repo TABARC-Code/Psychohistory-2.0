@@ -1,5 +1,5 @@
 import unittest
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, UTC
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from dataclasses import replace
@@ -9,7 +9,6 @@ from psychohistory.sidecars.sradm.contrarian import Evidence, Claim, Challenge, 
 from psychohistory.sidecars.sradm.recurrence import RecurrenceChallenge
 from psychohistory.sidecars.sradm.research import candidate, review_candidate, ResearchRegistry, registered_theories
 from psychohistory.sidecars.sradm.ledger_bridge import read_observations
-UTC = timezone.utc
 
 def dt(d):
     return datetime.combine(d, datetime.min.time(), UTC)
@@ -61,7 +60,7 @@ class ResearchTests(unittest.TestCase):
     def test_review_requires_nine(self):
         _, e, _, _, t, a = fixture()
         ev = list(e.values())
-        c = Claim('c', 'analyst', 'Theory has predictive value', 'market', t, 'test', tuple((x.id for x in ev)), 'mixed', digest(a))
+        c = Claim('c', 'analyst', 'Theory has predictive value', 'market', t, 'test', tuple(x.id for x in ev), 'mixed', digest(a))
         result = review_candidate(a, c, [], [], None, None, ev, t)
         self.assertEqual(result['research_disposition'], 'AWAITING_REVIEW')
         self.assertFalse(result['predictive_input_allowed'])
@@ -70,7 +69,7 @@ class ResearchTests(unittest.TestCase):
         _, e, _, _, t, a = fixture()
         ev = list(e.values())
         later = t + timedelta(days=2)
-        c = Claim('c', 'analyst', 'Theory has predictive value', 'market', t, 'test', tuple((x.id for x in ev)), 'mixed', digest(a))
+        c = Claim('c', 'analyst', 'Theory has predictive value', 'market', t, 'test', tuple(x.id for x in ev), 'mixed', digest(a))
         challenges = [Challenge(k, digest(c), 'reviewer', 'rival', 'error', 'unit', 0.0, True, t) for k in RULES]
         new = Evidence('independent', t + timedelta(days=1), ('unrelated-root',), 'other source')
         ev.append(new)
@@ -87,7 +86,7 @@ class ResearchTests(unittest.TestCase):
     def test_changed_evidence_rejected(self):
         _, e, _, _, t, a = fixture()
         ev = list(e.values())
-        c = Claim('c', 'analyst', 'Theory has predictive value', 'market', t, 'test', tuple((x.id for x in ev)), 'mixed', digest(a))
+        c = Claim('c', 'analyst', 'Theory has predictive value', 'market', t, 'test', tuple(x.id for x in ev), 'mixed', digest(a))
         ev[0] = replace(ev[0], ancestry=('changed',))
         with self.assertRaises(ValueError):
             review_candidate(a, c, [], [], None, None, ev, t)

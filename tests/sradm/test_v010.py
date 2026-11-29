@@ -1,7 +1,6 @@
-# ruff: noqa: E401, E402, E701, E702, E731, E741, F401, F403, F405, F811, F841
-import unittest,tempfile,sqlite3
+import unittest,tempfile
 from pathlib import Path
-from datetime import date,datetime,timezone,timedelta
+from datetime import date,datetime,UTC,timedelta, timezone
 from psychohistory.sidecars.sradm.transitions import Release,transition,replay,read_releases
 from psychohistory.sidecars.sradm.ledger_bridge import bridge
 try:
@@ -26,19 +25,19 @@ class TestTransition(unittest.TestCase):
 class TestBridge(unittest.TestCase):
     def test_actual_store(self):
         with tempfile.TemporaryDirectory() as d:
-            p=Path(d)/'ledger.db';store=Store(p);t=datetime(2024,1,1,tzinfo=timezone.utc)
+            p=Path(d)/'ledger.db';store=Store(p);t=datetime(2024,1,1,tzinfo=UTC)
             store.add_observation(Observation('a','series',t,t,1.,'source',ancestry=('root',)))
             store.add_observation(Observation('b','series',t,t+timedelta(days=1),2.,'source',ancestry=('root',)))
             before=p.read_bytes();r=bridge(p,t,'energy',{'series':'GW','missing':'GW'});self.assertEqual(r['output']['signal']['values']['series']['value'],1.);self.assertFalse(r['predictive_input_allowed']);self.assertEqual(r['missing_series'],['missing']);self.assertEqual(before,p.read_bytes());store.db.close()
     def test_offset(self):
         with tempfile.TemporaryDirectory() as d:
-            p=Path(d)/'ledger.db';store=Store(p);t=datetime(2024,1,1,tzinfo=timezone.utc)
+            p=Path(d)/'ledger.db';store=Store(p);t=datetime(2024,1,1,tzinfo=UTC)
             a=datetime(2024,1,1,1,tzinfo=timezone(timedelta(hours=2)))
             store.add_observation(Observation('a','s',a,a,1.,'source',ancestry=('root',)))
             self.assertIn('s',bridge(p,t,'energy',{'s':'GW'})['output']['signal']['values']);store.db.close()
     def test_ancestry(self):
         with tempfile.TemporaryDirectory() as d:
-            p=Path(d)/'ledger.db';store=Store(p);t=datetime(2024,1,1,tzinfo=timezone.utc)
+            p=Path(d)/'ledger.db';store=Store(p);t=datetime(2024,1,1,tzinfo=UTC)
             store.add_observation(Observation('a','s',t,t,1.,'source'))
             with self.assertRaises(ValueError):bridge(p,t,'energy',{'s':'GW'})
             store.db.close()

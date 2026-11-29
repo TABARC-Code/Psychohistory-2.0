@@ -1,8 +1,6 @@
-# ruff: noqa: E401, E402, E701, E702, E731, E741, F401, F403, F405, F811, F841
 """Frozen-split, paired falsification of candidate feature groups. No causal claims."""
 from dataclasses import dataclass
 from datetime import date
-from math import isfinite
 from statistics import mean
 from random import Random
 from .backtest import fit_logistic

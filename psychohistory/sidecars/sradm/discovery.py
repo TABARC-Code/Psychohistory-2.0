@@ -1,6 +1,5 @@
-# ruff: noqa: E401, E402, E701, E702, E731, E741, F401, F403, F405, F811, F841
 """Point-in-time evidence acquisition and exploratory anomaly discovery."""
-from dataclasses import dataclass, asdict
+from dataclasses import dataclass
 from datetime import date
 from math import isfinite, log
 from pathlib import Path
@@ -68,9 +67,7 @@ def fetch_fred(series, as_of, start, directory):
         raise ValueError('Invalid series or period')
     key = os.environ.get('FRED_API_KEY')
     if not key: raise ValueError('Set FRED_API_KEY in the environment')
-    params = dict(series_id=series,api_key=key,file_type='json',realtime_start=str(as_of),
-                  realtime_end=str(as_of),observation_start=str(start),observation_end=str(as_of),
-                  output_type=1,limit=100000,sort_order='asc')
+    params = {'series_id': series, 'api_key': key, 'file_type': 'json', 'realtime_start': str(as_of), 'realtime_end': str(as_of), 'observation_start': str(start), 'observation_end': str(as_of), 'output_type': 1, 'limit': 100000, 'sort_order': 'asc'}
     try:
         with urlopen(FRED_ENDPOINT+'?'+urlencode(params), timeout=30) as response:
             raw = response.read(32*1024*1024+1)
@@ -104,9 +101,7 @@ def discover(rows, as_of, rules, window=12, minimum=8, threshold=3, scan_unregis
     if scan_unregistered:
         registered={r["numerator"] for r in rules}
         for series in sorted(set(data)-registered):
-            rules.append(dict(id="auto:"+series,numerator=series,direction=0,
-                hypothesis="Unregistered series deviates from its recent baseline; investigate causes.",
-                falsifier="Check measurement changes, seasonality, alternative sources and trend."))
+            rules.append({'id': "auto:"+series, 'numerator': series, 'direction': 0, 'hypothesis': "Unregistered series deviates from its recent baseline; investigate causes.", 'falsifier': "Check measurement changes, seasonality, alternative sources and trend."})
     if len({r["id"] for r in rules}) != len(rules): raise ValueError("Duplicate rule IDs")
     findings=[]
     for rule in rules:

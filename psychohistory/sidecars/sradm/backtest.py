@@ -1,4 +1,3 @@
-# ruff: noqa: E401, E402, E701, E702, E731, E741, F401, F403, F405, F811, F841
 """Walk-forward comparison on provenance-labelled feature and outcome records."""
 from dataclasses import dataclass
 from datetime import date
@@ -55,18 +54,18 @@ def evaluate(cases, test_start, evaluation_as_of, minimum=12, threshold=.5, emba
     for r in rows:
         if r.origin<test_start or r.origin>evaluation_as_of: continue
         if r.label_available>evaluation_as_of:
-            skipped.append(dict(entity=r.entity,origin=str(r.origin),reason='unmatured outcome')); continue
+            skipped.append({'entity': r.entity, 'origin': str(r.origin), 'reason': 'unmatured outcome'}); continue
         cutoff=r.origin-timedelta(days=embargo_days)
         train=[q for q in rows if q.origin<r.origin and q.horizon_end<=cutoff and q.label_available<=cutoff]
         if len(train)<minimum or len({q.outcome for q in train})<2:
-            skipped.append(dict(entity=r.entity,origin=str(r.origin),reason='insufficient training or classes')); continue
+            skipped.append({'entity': r.entity, 'origin': str(r.origin), 'reason': 'insufficient training or classes'}); continue
         if cutoff not in fitted:
             fitted[cutoff]={name:fit_logistic(train,indices) for name,indices in [('conventional',[0]),('hybrid',range(n)),('structural_only',range(1,n))]}
         p={'base_rate':(sum(q.outcome for q in train)+1)/(len(train)+2),**{name:model(r.features) for name,model in fitted[cutoff].items()}}
-        predictions.append(dict(entity=r.entity,origin=str(r.origin),horizon_end=str(r.horizon_end),outcome=r.outcome,training_count=len(train),latest_training_label=str(max(q.label_available for q in train)),probabilities=p))
+        predictions.append({'entity': r.entity, 'origin': str(r.origin), 'horizon_end': str(r.horizon_end), 'outcome': r.outcome, 'training_count': len(train), 'latest_training_label': str(max(q.label_available for q in train)), 'probabilities': p})
     metrics={}
     if predictions:
         for name in predictions[0]['probabilities']:
             pairs=[(p['probabilities'][name],p['outcome']) for p in predictions]
             metrics[name]=forecast_metrics(pairs,threshold)
-    return dict(predictions=predictions,skipped=skipped,metrics=metrics,threshold=threshold,minimum=minimum,embargo_days=embargo_days,warning='Feature availability is asserted by input provenance. No automatic proof of historical authenticity or causal identification.')
+    return {'predictions': predictions, 'skipped': skipped, 'metrics': metrics, 'threshold': threshold, 'minimum': minimum, 'embargo_days': embargo_days, 'warning': 'Feature availability is asserted by input provenance. No automatic proof of historical authenticity or causal identification.'}

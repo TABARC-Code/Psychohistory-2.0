@@ -1,4 +1,3 @@
-# ruff: noqa: E401, E402, E701, E702, E731, E741, F401, F403, F405, F811, F841
 """Conditional, provenance-gated stress networks. No causal identification or probabilities."""
 from dataclasses import dataclass
 from datetime import date
@@ -41,10 +40,10 @@ def simulate(nodes, edges, shock, as_of, *, steps=8, include_hypotheses=False, i
     active=[]; excluded=[]
     for e in edges:
         reason='unknown_availability' if e.available_from is None else ('future_evidence' if e.available_from>as_of else ('hypothesis' if e.status=='hypothesis' and not include_hypotheses else None))
-        if reason: excluded.append(dict(source=e.source,target=e.target,reason=reason))
+        if reason: excluded.append({'source': e.source, 'target': e.target, 'reason': reason})
         else: active.append(e)
     incoming={n:[e for e in active if e.target==n] for n in nodes}
-    def frame(t, state): return dict(step=t,nodes={n:dict(lower=state[n][0],midpoint=state[n][1],upper=state[n][2]) for n in nodes})
+    def frame(t, state): return {'step': t, 'nodes': {n:{'lower': state[n][0], 'midpoint': state[n][1], 'upper': state[n][2]} for n in nodes}}
     state={n:(0.,0.,0.) for n in nodes}; history=[frame(0,state)]
     for t in range(1,steps+1):
         next_state={}
@@ -57,9 +56,7 @@ def simulate(nodes, edges, shock, as_of, *, steps=8, include_hypotheses=False, i
             next_state[n]=(clip(lo),clip(mid),clip(hi))
         state=next_state; history.append(frame(t,state))
     gain=max(sum(max(abs(e.low),abs(e.high)) for e in incoming[n]) for n in nodes)
-    return dict(as_of=str(as_of),active_edges=len(active),included=[dict(source=e.source,target=e.target,low=e.low,high=e.high,status=e.status,evidence=e.evidence,available_from=str(e.available_from)) for e in active],excluded=excluded,conditional_on_included_graph=True,
-        max_incoming_gain=gain,contraction_sufficient=gain<1,history=history,
-        warning='Normalised conditional stress, not loss or probability; excluded links are unknown, not safe. Intervals are conditional on supplied sensitivities.')
+    return {'as_of': str(as_of), 'active_edges': len(active), 'included': [{'source': e.source, 'target': e.target, 'low': e.low, 'high': e.high, 'status': e.status, 'evidence': e.evidence, 'available_from': str(e.available_from)} for e in active], 'excluded': excluded, 'conditional_on_included_graph': True, 'max_incoming_gain': gain, 'contraction_sufficient': gain<1, 'history': history, 'warning': 'Normalised conditional stress, not loss or probability; excluded links are unknown, not safe. Intervals are conditional on supplied sensitivities.'}
 
 
 def load_graph(path):
@@ -74,6 +71,6 @@ def main():
     nodes,edges,shock,intervention=load_graph(a.graph)
     base=simulate(nodes,edges,shock,a.as_of,steps=a.steps,include_hypotheses=a.include_hypotheses)
     alternate=simulate(nodes,edges,shock,a.as_of,steps=a.steps,include_hypotheses=a.include_hypotheses,interventions=intervention)
-    print(json.dumps(dict(input='local_graph_unverified',base=base,intervention=alternate),indent=2,allow_nan=False))
+    print(json.dumps({'input': 'local_graph_unverified', 'base': base, 'intervention': alternate},indent=2,allow_nan=False))
 
 if __name__=='__main__': main()
