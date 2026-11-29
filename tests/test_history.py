@@ -1,4 +1,5 @@
 import math
+from itertools import pairwise
 from datetime import timedelta
 
 from psychohistory.anchors.history import Config, guide_snapshot, guide_store, month_end, replay_snapshot
@@ -20,7 +21,7 @@ def test_future_changes_do_not_change_guidance():
     assert guide_snapshot(data,80,cfg)==before
     origins=sorted(m["origin"] for m in before["matches"])
     assert all(i+cfg.horizon<80-cfg.window+1 for i in origins)
-    assert all(b-a>=cfg.window+cfg.horizon for a,b in zip(origins,origins[1:]))
+    assert all(b-a>=cfg.window+cfg.horizon for a,b in pairwise(origins))
 
 
 def test_abstention_and_coverage():

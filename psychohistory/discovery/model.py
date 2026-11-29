@@ -40,7 +40,7 @@ def propagate(inputs, kernels):
 
 def reconstruct(residual, design, covariance, penalty=0.1):
     """Whitened non-negative ridge inverse; candidate source amplitudes, not probabilities."""
-    r, K, C = map(lambda x: np.asarray(x, float), (residual, design, covariance))
+    r, K, C = (np.asarray(x, float) for x in (residual, design, covariance))
     if r.ndim != 1 or K.ndim != 2 or K.shape[0] != len(r) or C.shape != (len(r), len(r)) or not K.shape[1] or not np.isfinite(penalty) or penalty < 0 or not all(np.isfinite(x).all() for x in (r,K,C)) or not np.allclose(C,C.T):
         raise ValueError('invalid inverse problem')
     L = np.linalg.cholesky(C)

@@ -3,7 +3,7 @@ import hashlib
 import json
 import sqlite3
 from dataclasses import asdict, fields
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from .her import HistoricalDatum, evidence_packet
@@ -20,13 +20,13 @@ def digest(data):
 def utc(value):
     if not isinstance(value, datetime) or value.utcoffset() is None:
         raise ValueError('timezone-aware timestamp required')
-    return value.astimezone(timezone.utc).isoformat()
+    return value.astimezone(UTC).isoformat()
 
 
 def parse_time(value):
     if not isinstance(value, str):
-        raise ValueError('timestamp must be an ISO 8601 string')
-    result = datetime.fromisoformat(value.replace('Z', '+00:00'))
+        raise TypeError('timestamp must be an ISO 8601 string')
+    result = datetime.fromisoformat(value)
     utc(result)
     return result
 
@@ -46,7 +46,7 @@ def load_json(value):
 
 def datum_from_dict(raw):
     if not isinstance(raw, dict):
-        raise ValueError('datum must be an object')
+        raise TypeError('datum must be an object')
     data = dict(raw)
     if set(data) - {f.name for f in fields(HistoricalDatum)}:
         raise ValueError('unknown datum fields')
@@ -58,7 +58,7 @@ def datum_from_dict(raw):
         data['ancestry'] = tuple(data['ancestry'])
     for key in ('year_min', 'year_max'):
         if isinstance(data.get(key), bool) or not isinstance(data.get(key), (int, float)):
-            raise ValueError('chronology must be numeric astronomical years')
+            raise TypeError('chronology must be numeric astronomical years')
     return HistoricalDatum(**data)
 
 

@@ -1,9 +1,9 @@
 from dataclasses import replace
-from datetime import datetime, timezone, timedelta
+from datetime import UTC, datetime, timedelta
 import pytest
 from psychohistory.sidecars.her import HistoricalDatum, evidence_packet
 
-NOW = datetime(2026, 1, 1, tzinfo=timezone.utc)
+NOW = datetime(2026, 1, 1, tzinfo=UTC)
 BASE = HistoricalDatum('a', 'catalogue', 'row 10', 'region A', 'artefact count', -3100, -2900, NOW, 'observed', 2, 'count', ('survey1',))
 
 

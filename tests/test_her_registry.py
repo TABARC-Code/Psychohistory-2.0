@@ -1,6 +1,6 @@
 import json
 from dataclasses import replace
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta, timezone
 
 import pytest
 
@@ -10,11 +10,11 @@ from psychohistory.sidecars.cli import main
 from psychohistory.sidecars.her import HistoricalDatum
 from psychohistory.sidecars.registry import HistoricalRegistry, datum_dict
 
-T = datetime(2026, 1, 1, tzinfo=timezone.utc)
+T = datetime(2026, 1, 1, tzinfo=UTC)
 BASE = HistoricalDatum('a', 'synthetic', 'row 1', 'A', 'count', -3000, -2900, T,
                        'observed', 2, 'count', ('parent',))
-MANIFEST = dict(dataset='synthetic', version='1', source_url='urn:synthetic:fixture',
-                licence='test fixture', coverage='A and B', selection_rule='all fixture rows')
+MANIFEST = {'dataset': 'synthetic', 'version': '1', 'source_url': 'urn:synthetic:fixture',
+            'licence': 'test fixture', 'coverage': 'A and B', 'selection_rule': 'all fixture rows'}
 
 
 def write(path, *records):
