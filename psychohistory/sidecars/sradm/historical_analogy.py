@@ -101,7 +101,7 @@ def records_from_snapshot(snapshot):
     cutoff = _instant(snapshot['as_of'])
     records = snapshot['records']
     if not isinstance(records, list):
-        raise ValueError('Invalid records')
+        raise TypeError('Invalid records')
     seen = set()
     for row in records:
         if not all(_text(row.get(k)) for k in ('datum_id', 'source', 'locator', 'region', 'observable', 'observation_process', 'dating_method', 'vintage')):

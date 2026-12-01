@@ -4,8 +4,11 @@ from dataclasses import dataclass
 from datetime import datetime
 from math import isfinite
 from statistics import median
-from .recurrence import Observation, Protocol as Protocol, evaluate
+from . import recurrence as _recurrence
+from .recurrence import Observation, evaluate
 from .contrarian import digest, _aware
+
+Protocol = _recurrence.Protocol
 
 @dataclass(frozen=True)
 class Metric:

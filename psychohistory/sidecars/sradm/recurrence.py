@@ -4,6 +4,7 @@ from dataclasses import dataclass, asdict
 from datetime import datetime
 from math import sin, cos, pi, isfinite
 from statistics import mean
+from . import contrarian as _contrarian
 from .contrarian import digest, _aware
 
 @dataclass(frozen=True)
@@ -95,7 +96,10 @@ def evaluate(rows, protocol, as_of, *, evidence_mode):
     return {**base,'status':status,'selected_period':p,'validation_mae':scores,'holdout_size':h,'mae':losses,'strongest_rival':rival,'relative_gain':gain,'both_halves_win':coherent,'block_mae':blocks,'predictions':predictions,'actual':actual,'limitations':'Fixed harmonic recurrence vs descriptive comparators; no valid statistical null, causal proof, independently authenticated vintages or admission.'}
 
 # Historical recurrence is a ninth review gate, not a replacement for eight legacy tests.
-from .contrarian import Claim as Claim, Evidence as Evidence, Challenge as Challenge, Finding as Finding
+Claim = _contrarian.Claim
+Evidence = _contrarian.Evidence
+Challenge = _contrarian.Challenge
+Finding = _contrarian.Finding
 
 def recurrence_question(claim):
     return {'mechanism':'recurrence','claim_digest':digest(claim),'question':'What historical mechanisms recur, and what comparable episodes did not recur? Could an apparent cycle instead be trend, autocorrelation, coincidence, a measurement break or a changed regime?','required':'Compare matched recurrence and non-recurrence episodes; test chronology, alternatives and changed conditions.'}
