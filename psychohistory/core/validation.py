@@ -1,6 +1,7 @@
 from math import isfinite
+from numbers import Real
 
-from .ancestry import ancestry_clusters
+from .ancestry import ancestry_breadth, ancestry_clusters
 
 
 def validate_observations(obs, as_of):
@@ -17,9 +18,9 @@ def validate_observations(obs, as_of):
         if o.observation_id in seen:
             errors.append(f"duplicate id: {o.observation_id}")
         seen.add(o.observation_id)
-        if o.value is None or not isfinite(o.value):
+        if not isinstance(o.value, Real) or isinstance(o.value, bool) or not isfinite(o.value):
             errors.append(f"non-finite measurement: {o.observation_id}")
-        if not 0 <= o.quality <= 1:
+        if not isinstance(o.quality, Real) or not isfinite(o.quality) or not 0 <= o.quality <= 1:
             errors.append(f"invalid quality: {o.observation_id}")
         if o.revision_type not in {
             "none", "scheduled_revision", "maturation",
@@ -36,6 +37,9 @@ def validate_observations(obs, as_of):
     measurement_breadth, shared_measurement = ancestry_clusters(measurement_ancestry)
     content_breadth, shared_content = ancestry_clusters(content_ancestry)
 
+    measurement_bound, _ = ancestry_breadth(measurement_ancestry)
+    content_bound, _ = ancestry_breadth(content_ancestry)
+
     carriers = {o.carrier for o in propagation if o.carrier}
     actors = {o.actor_id for o in propagation if o.actor_id}
     communities = {o.community_id for o in propagation if o.community_id}
@@ -48,10 +52,10 @@ def validate_observations(obs, as_of):
         "shared_measurement_ancestry": shared_measurement,
         "measurement_ancestry_clusters": measurement_breadth,
         "content_ancestry_clusters": content_breadth,
-        "breadth_interpretation": "connected ancestry grouping; not an independent sample size or statistical bound",
-        "measurement_informational_breadth_upper_bound": measurement_breadth,
+        "breadth_interpretation": "connected clusters are grouping diagnostics; disjoint clique cover bounds pairwise ancestry-disjoint records, not effective sample size",
+        "measurement_informational_breadth_upper_bound": measurement_bound,
         "shared_content_ancestry": shared_content,
-        "content_origin_breadth_upper_bound": content_breadth,
+        "content_origin_breadth_upper_bound": content_bound,
         "propagation_event_count": len(propagation),
         "carrier_breadth": len(carriers),
         "actor_breadth": len(actors),
@@ -63,5 +67,5 @@ def validate_observations(obs, as_of):
         ),
         # Compatibility: this remains the conservative breadth for ordinary
         # measurement evidence and must not be used to deduplicate G1 propagation.
-        "informational_breadth_upper_bound": measurement_breadth,
+        "informational_breadth_upper_bound": measurement_bound,
     }

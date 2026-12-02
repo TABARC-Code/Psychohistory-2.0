@@ -3,8 +3,8 @@ import numpy as np
 
 def laplacian_metrics(adjacency):
     A = np.asarray(adjacency, float)
-    if A.ndim != 2 or A.shape[0] != A.shape[1] or not np.allclose(A, A.T):
-        raise ValueError("undirected symmetric adjacency required")
+    if A.ndim != 2 or A.shape[0] != A.shape[1] or not len(A) or not np.isfinite(A).all() or np.any(A < 0) or not np.allclose(A, A.T):
+        raise ValueError("finite non-negative undirected symmetric adjacency required")
     L = np.diag(A.sum(axis=1)) - A
     vals = np.linalg.eigvalsh(L)
     vals = np.sort(vals)

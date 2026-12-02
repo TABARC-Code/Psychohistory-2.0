@@ -46,6 +46,7 @@ def analyse_memetic_observations(observations):
         "event_count": len(events),
         "shared_lineage_repeat_fraction": endogenous_reproduction,
         "endogenous_reproduction_fraction": endogenous_reproduction,  # legacy alias; not causal
+        "endogenous_origin_status": "UNRESOLVED",
         "repeat_interpretation": "ancestry-linked excess event count, not identified endogenous reproduction",
         "semantic_variant_ratio": mutation_ratio,
         "community_breadth": cross_community_breadth,

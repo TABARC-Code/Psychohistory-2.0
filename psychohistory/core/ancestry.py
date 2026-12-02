@@ -27,3 +27,28 @@ def ancestry_clusters(rows):
             else:
                 owner[label] = i
     return len({root(i) for i in range(len(rows))}), {k: v for k, v in sorted(counts.items()) if v > 1}
+
+
+def ancestry_breadth(ancestry_groups):
+    """Disjoint common-ancestor groups give an upper bound on independent records.
+
+    A record may appear in several lineage sets but can be collapsed only once.
+    The bound is not an estimate of statistical effective sample size.
+    """
+    groups = {}
+    for idx, parents in enumerate(ancestry_groups):
+        for parent in set(parents):
+            groups.setdefault(parent, set()).add(idx)
+    remaining = set(range(len(ancestry_groups)))
+    shared = {k: len(v) for k, v in sorted(groups.items()) if len(v) > 1}
+    count = 0
+    # A disjoint clique cover bounds the size of any pairwise-unrelated subset.
+    while remaining:
+        candidates = [(len(members & remaining), key) for key, members in groups.items()]
+        size, key = max(candidates, default=(0, ''))
+        if size < 2:
+            count += len(remaining)
+            break
+        remaining.difference_update(groups[key])
+        count += 1
+    return count, shared
