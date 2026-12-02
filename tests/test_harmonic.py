@@ -95,7 +95,7 @@ def test_local_amplitude_changes():
 
 def test_ambiguous_vintage_rejected():
     obs = data()
-    obs.append(Observation("other", "x", T(1), T(1), 5., "other"))
+    obs.append(Observation("other", "x", T(1), T(1), 5., "synthetic"))
     with pytest.raises(ValueError):
         observed_vintages(obs, T(159))
 
