@@ -26,12 +26,18 @@ def analyse_memetic_observations(observations):
     communities = Counter(o.community_id for o in events if o.community_id)
     variants = Counter(o.semantic_variant for o in events if o.semantic_variant)
     lineages = defaultdict(int)
-    for event in events:
-        for ancestor in event.content_ancestry or event.ancestry:
+    seen_lineages = set()
+    repeated = 0
+    for event in sorted(events, key=lambda o: (o.effective_at, o.available_at, o.observation_id)):
+        parents = set(event.content_ancestry or event.ancestry)
+        repeated += bool(parents & seen_lineages)
+        seen_lineages.update(parents)
+        for ancestor in parents:
             lineages[ancestor] += 1
 
-    repeated = sum(v - 1 for v in lineages.values() if v > 1)
-    endogenous_reproduction = repeated / len(events)
+    # One record contributes at most once; repeated lineage is not evidence
+    # that reproduction is endogenous, rather than externally driven.
+    lineage_reuse = repeated / len(events)
     mutation_ratio = len(variants) / len(events) if variants else 0.0
     cross_community_breadth = len(communities)
     carrier_breadth = len(carriers)
@@ -41,7 +47,9 @@ def analyse_memetic_observations(observations):
     # as predictive features.
     resonance = {
         "event_count": len(events),
-        "endogenous_reproduction_fraction": endogenous_reproduction,
+        "endogenous_reproduction_fraction": lineage_reuse,  # legacy name, proxy only
+        "shared_lineage_reuse_fraction": lineage_reuse,
+        "endogenous_origin_status": "UNRESOLVED",
         "semantic_variant_ratio": mutation_ratio,
         "community_breadth": cross_community_breadth,
         "carrier_breadth": carrier_breadth,

@@ -38,6 +38,7 @@ SIDECARS = (
     "IISC",
     "CCSC",
     "SCFS",
+    "HER",
 )
 
 
@@ -84,6 +85,10 @@ def validate_unified_run(
             raise IncompleteUnifiedRun(
                 f"Report key/module mismatch: {name!r} != {report.module!r}"
             )
+        if not isinstance(report.status, ModuleStatus):
+            raise IncompleteUnifiedRun(f"{name} has an invalid module status")
+        if name == "HER" and report.status == ModuleStatus.ADMITTED:
+            raise IncompleteUnifiedRun("HER is an evidence-only sidecar")
         if not report.applicable and report.status != ModuleStatus.NOT_APPLICABLE:
             raise IncompleteUnifiedRun(
                 f"{name} is inapplicable but did not report NOT_APPLICABLE"

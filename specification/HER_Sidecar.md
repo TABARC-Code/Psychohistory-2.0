@@ -9,3 +9,5 @@ No HER record is automatically converted into a core Observation or changes a fo
 Candidate datasets: [PEOPLE 3000](https://www.p3k14c.org/), [Seshat](https://zenodo.org/records/8120128), [NOAA paleoclimate](https://www.ncei.noaa.gov/access/paleo-search/), [Allen Ancient DNA](https://doi.org/10.7910/DVN/FFIDCW), [RADON](https://radonb.ufg.uni-kiel.de/). These are candidates, not ingested or validated feeds.
 
 See [integrated discovery](Integrated_Discovery_Addendum.md).
+
+Research export verifies archived bytes, reconstructed records and batch membership in the same database read transaction before returning a packet. This is a corruption check, not proof of authentic publication dates, complete collection or external tamper resistance.

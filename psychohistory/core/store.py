@@ -4,6 +4,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from .models import Forecast, Observation
+from ..validation.scoring import valid_outcome, valid_probability
 
 SCHEMA = """CREATE TABLE IF NOT EXISTS observations(
 observation_id TEXT PRIMARY KEY, series TEXT, effective_at TEXT, available_at TEXT,
@@ -83,8 +84,10 @@ class Store:
         return sorted(observations, key=lambda o: (o.effective_at, o.available_at, o.observation_id))
 
     def add_forecast(self, f: Forecast):
-        if not 0 <= f.probability <= 1:
-            raise ValueError("probability must be in [0,1]")
+        if not valid_probability(f.probability) or (f.baseline_probability is not None and not valid_probability(f.baseline_probability)):
+            raise ValueError("forecast and baseline probabilities must be finite and in [0,1]")
+        if any(t.utcoffset() is None for t in (f.origin, f.horizon_end)) or f.origin >= f.horizon_end:
+            raise ValueError("forecast requires explicit timestamps and positive horizon")
         self.db.execute(
             "INSERT INTO forecasts(forecast_id,event_id,origin,horizon_end,probability,model,baseline_probability) VALUES(?,?,?,?,?,?,?)",
             (f.forecast_id, f.event_id, utc(f.origin).isoformat(), utc(f.horizon_end).isoformat(),
@@ -93,6 +96,8 @@ class Store:
         self.db.commit()
 
     def resolve(self, event_id, outcome, resolved_at, vintage="first_release"):
+        if not valid_outcome(outcome) or resolved_at.utcoffset() is None:
+            raise ValueError("binary outcome and explicit resolution timestamp required")
         self.db.execute(
             "INSERT INTO outcomes VALUES(?,?,?,?)",
             (event_id, utc(resolved_at).isoformat(), int(outcome), vintage),

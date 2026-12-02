@@ -1,17 +1,39 @@
 from collections import defaultdict
+from math import isfinite
+from numbers import Real
 
 
-def _collapsed_breadth(total, ancestry):
-    dependent = {k: v for k, v in ancestry.items() if v > 1}
-    return max(0, total - sum(v - 1 for v in dependent.values())), dependent
+def ancestry_breadth(ancestry_groups):
+    """Disjoint common-ancestor groups give an upper bound on independent records.
+
+    A record may appear in several lineage sets but can be collapsed only once.
+    The bound is not an estimate of statistical effective sample size.
+    """
+    groups = defaultdict(set)
+    for idx, parents in enumerate(ancestry_groups):
+        for parent in set(parents):
+            groups[parent].add(idx)
+    remaining = set(range(len(ancestry_groups)))
+    shared = {k: len(v) for k, v in sorted(groups.items()) if len(v) > 1}
+    count = 0
+    # A disjoint clique cover bounds the size of any pairwise-unrelated subset.
+    while remaining:
+        candidates = [(len(members & remaining), key) for key, members in groups.items()]
+        size, key = max(candidates, default=(0, ''))
+        if size < 2:
+            count += len(remaining)
+            break
+        remaining.difference_update(groups[key])
+        count += 1
+    return count, shared
 
 
 def validate_observations(obs, as_of):
     errors = []
     warnings = []
     seen = set()
-    measurement_ancestry = defaultdict(int)
-    content_ancestry = defaultdict(int)
+    measurement_ancestry = []
+    content_ancestry = []
     propagation = []
 
     for o in obs:
@@ -20,7 +42,9 @@ def validate_observations(obs, as_of):
         if o.observation_id in seen:
             errors.append(f"duplicate id: {o.observation_id}")
         seen.add(o.observation_id)
-        if not 0 <= o.quality <= 1:
+        if not isinstance(o.value, Real) or isinstance(o.value, bool) or not isfinite(o.value):
+            errors.append(f"invalid measurement value: {o.observation_id}")
+        if not isinstance(o.quality, Real) or not isfinite(o.quality) or not 0 <= o.quality <= 1:
             errors.append(f"invalid quality: {o.observation_id}")
         if o.revision_type not in {
             "none", "scheduled_revision", "maturation",
@@ -30,19 +54,12 @@ def validate_observations(obs, as_of):
 
         if o.is_propagation:
             propagation.append(o)
-            for ancestor in o.content_ancestry or o.ancestry:
-                content_ancestry[ancestor] += 1
+            content_ancestry.append(o.content_ancestry or o.ancestry)
         else:
-            for ancestor in o.ancestry:
-                measurement_ancestry[ancestor] += 1
+            measurement_ancestry.append(o.ancestry)
 
-    ordinary = len(obs) - len(propagation)
-    measurement_breadth, shared_measurement = _collapsed_breadth(
-        ordinary, measurement_ancestry
-    )
-    content_breadth, shared_content = _collapsed_breadth(
-        len(propagation), content_ancestry
-    )
+    measurement_breadth, shared_measurement = ancestry_breadth(measurement_ancestry)
+    content_breadth, shared_content = ancestry_breadth(content_ancestry)
 
     carriers = {o.carrier for o in propagation if o.carrier}
     actors = {o.actor_id for o in propagation if o.actor_id}

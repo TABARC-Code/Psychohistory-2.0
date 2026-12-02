@@ -148,8 +148,17 @@ class HistoricalRegistry:
         return {'integrity': 'VERIFIED', 'records': len(expected), 'admission': 'NOT_ADMITTED'}
 
     def export(self, as_of, *, audit=False):
-        """Return eligible evidence only; future/unknown IDs require explicit audit."""
+        """Verify and read one consistent snapshot; audit metadata is opt-in."""
         cutoff = utc(as_of)
+        # A read transaction makes verification and export use the same SQLite snapshot.
+        self.db.execute('BEGIN')
+        try:
+            self.verify()
+            return self._export(as_of, cutoff, audit)
+        finally:
+            self.db.rollback()
+
+    def _export(self, as_of, cutoff, audit):
         records = [datum_from_dict(load_json(row[0])) for row in self.db.execute('SELECT payload FROM her_records')]
         packet = evidence_packet(records, as_of)
         visible = [datum_dict(r) for r in packet['records']]
