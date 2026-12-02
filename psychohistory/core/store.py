@@ -85,6 +85,10 @@ class Store:
     def add_forecast(self, f: Forecast):
         if not 0 <= f.probability <= 1:
             raise ValueError("probability must be in [0,1]")
+        if f.baseline_probability is not None and not 0 <= f.baseline_probability <= 1:
+            raise ValueError("baseline probability must be in [0,1]")
+        if utc(f.horizon_end) <= utc(f.origin):
+            raise ValueError("forecast horizon must follow origin")
         self.db.execute(
             "INSERT INTO forecasts(forecast_id,event_id,origin,horizon_end,probability,model,baseline_probability) VALUES(?,?,?,?,?,?,?)",
             (f.forecast_id, f.event_id, utc(f.origin).isoformat(), utc(f.horizon_end).isoformat(),
@@ -93,6 +97,8 @@ class Store:
         self.db.commit()
 
     def resolve(self, event_id, outcome, resolved_at, vintage="first_release"):
+        if outcome not in (0, 1):
+            raise ValueError("binary outcome must be 0 or 1")
         self.db.execute(
             "INSERT INTO outcomes VALUES(?,?,?,?)",
             (event_id, utc(resolved_at).isoformat(), int(outcome), vintage),

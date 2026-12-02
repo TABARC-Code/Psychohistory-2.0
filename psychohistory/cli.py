@@ -32,6 +32,8 @@ def main():
     harmonic = sub.add_parser("harmonic-evaluate")
     harmonic.add_argument("--as-of", required=True)
     harmonic.add_argument("--series", required=True)
+    harmonic.add_argument("--source")
+    harmonic.add_argument("--publication-lag-days", type=int, default=0)
     harmonic.add_argument("--period-days", type=float, nargs="+", required=True)
     harmonic.add_argument("--window", type=int, required=True)
     harmonic.add_argument("--horizon-days", type=int, default=1)
@@ -49,6 +51,7 @@ def main():
             store.observations_as_of(cutoff, args.series), series=args.series,
             as_of=cutoff, periods_days=args.period_days, window=args.window,
             horizon_days=args.horizon_days, stride_days=args.stride_days,
+            source=args.source, publication_lag_days=args.publication_lag_days,
         ), indent=2))
     if args.cmd == "evaluate":
         print(json.dumps(evaluate(store, dt(args.as_of)), indent=2))
