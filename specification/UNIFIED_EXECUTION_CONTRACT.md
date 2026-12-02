@@ -39,7 +39,7 @@ These modules remain mathematically distinct. Agreement does not make them indep
 
 ## 4. Required sidecars
 
-At minimum the recovered corpus registers BADL/BADL-M, GISC, CTSC, TPSS, IISC, CCSC and SCFS. Candidate domain models include infectious disease, banking/lending/property, gold, pensions, arts/cultural activity and disability hostility/violence where an Outcome Contract makes them applicable.
+At minimum the recovered corpus registers BADL/BADL-M, GISC, CTSC, TPSS, IISC, CCSC, SCFS, HER and SRADM. Candidate domain models include infectious disease, banking/lending/property, gold, pensions, arts/cultural activity and disability hostility/violence where an Outcome Contract makes them applicable.
 
 No sidecar is silently omitted.
 
@@ -111,3 +111,7 @@ A side equation may remain valuable as a diagnostic or counter-model even if it 
 ## 12. Reporting rule
 
 Machine output precedes narrative explanation. Reports expose module statuses, nulls, disagreements, dependencies, missing data, uncertainty, baseline comparison and empirical status before interpretation.
+
+## 13. Ledger-only execution
+
+The existing evaluate command reports DEVELOPMENT_ONLY and explicitly lists unexecuted registered families. It is not a unified forecast. Local harmonic estimation and delayed transmission are experimental G2/G3 subcomponents, not independent evidence merely because they have separate callable functions.

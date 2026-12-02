@@ -38,6 +38,8 @@ SIDECARS = (
     "IISC",
     "CCSC",
     "SCFS",
+    "HER",
+    "SRADM",
 )
 
 

@@ -1,17 +1,14 @@
-from collections import defaultdict
+from math import isfinite
 
-
-def _collapsed_breadth(total, ancestry):
-    dependent = {k: v for k, v in ancestry.items() if v > 1}
-    return max(0, total - sum(v - 1 for v in dependent.values())), dependent
+from .ancestry import ancestry_clusters
 
 
 def validate_observations(obs, as_of):
     errors = []
     warnings = []
     seen = set()
-    measurement_ancestry = defaultdict(int)
-    content_ancestry = defaultdict(int)
+    measurement_ancestry = []
+    content_ancestry = []
     propagation = []
 
     for o in obs:
@@ -20,6 +17,8 @@ def validate_observations(obs, as_of):
         if o.observation_id in seen:
             errors.append(f"duplicate id: {o.observation_id}")
         seen.add(o.observation_id)
+        if o.value is None or not isfinite(o.value):
+            errors.append(f"non-finite measurement: {o.observation_id}")
         if not 0 <= o.quality <= 1:
             errors.append(f"invalid quality: {o.observation_id}")
         if o.revision_type not in {
@@ -30,19 +29,12 @@ def validate_observations(obs, as_of):
 
         if o.is_propagation:
             propagation.append(o)
-            for ancestor in o.content_ancestry or o.ancestry:
-                content_ancestry[ancestor] += 1
+            content_ancestry.append(o.content_ancestry or o.ancestry)
         else:
-            for ancestor in o.ancestry:
-                measurement_ancestry[ancestor] += 1
+            measurement_ancestry.append(o.ancestry)
 
-    ordinary = len(obs) - len(propagation)
-    measurement_breadth, shared_measurement = _collapsed_breadth(
-        ordinary, measurement_ancestry
-    )
-    content_breadth, shared_content = _collapsed_breadth(
-        len(propagation), content_ancestry
-    )
+    measurement_breadth, shared_measurement = ancestry_clusters(measurement_ancestry)
+    content_breadth, shared_content = ancestry_clusters(content_ancestry)
 
     carriers = {o.carrier for o in propagation if o.carrier}
     actors = {o.actor_id for o in propagation if o.actor_id}
@@ -54,6 +46,9 @@ def validate_observations(obs, as_of):
         "errors": errors,
         "warnings": warnings,
         "shared_measurement_ancestry": shared_measurement,
+        "measurement_ancestry_clusters": measurement_breadth,
+        "content_ancestry_clusters": content_breadth,
+        "breadth_interpretation": "connected ancestry grouping; not an independent sample size or statistical bound",
         "measurement_informational_breadth_upper_bound": measurement_breadth,
         "shared_content_ancestry": shared_content,
         "content_origin_breadth_upper_bound": content_breadth,
