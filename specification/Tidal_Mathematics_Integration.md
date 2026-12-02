@@ -36,3 +36,10 @@ Before admission, preregister periods, windows, lags, targets, horizons and mini
 Physical benchmark sources: https://tidesandcurrents.noaa.gov/ ; https://api.tidesandcurrents.noaa.gov/api/prod/ ; https://environment.data.gov.uk/flood-monitoring/doc/tidegauge . Use hourly or finer sampling for semidiurnal tides; the daily CLI is unsuitable. NS_TIDE: DOI 10.1175/JTECH-D-12-00016.1. Publication-vintaged societal candidates: https://alfred.stlouisfed.org/ . Physical controls are not evidence of human periodicity. No live adapter or domain validation is included.
 
 Engine 0.1.1 normalises stored timestamps to UTC, handles mixed legacy offsets, and scores each forecast once using its earliest eligible matured release at the requested evaluation cutoff. Explicit offsets remain required for store query cutoffs. This policy does not replace a domain-specific outcome contract.
+
+
+## Point-in-time evaluation refinements
+
+A scalar series is evaluated within a single named measurement source; propagation events are not scalar training values. A fixed, predeclared publication lag d gives training endpoint r = origin - d and target = origin + horizon. Each release is still checked against origin. All instants are normalised to UTC. Already-known targets, invalid values and missing or unpublished observations are excluded and skip reasons are reported. Integer periods also receive a same-phase seasonal-naive comparator using the latest observation no later than r; all RMSEs share the same target cohort. The protocol is checked before reading results. Source quality and first-release completeness remain external responsibilities. This is descriptive rolling evaluation, not an independent holdout or causal test.
+
+The discovery propagation interface delegates to the G3 finite-lag kernel so HER synthetic controls and core transmission use the same numerical operation. The discovery harmonic fit and SRADM recurrence protocol remain separate comparators with different model assumptions and validation rules.

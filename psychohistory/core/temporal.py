@@ -10,7 +10,7 @@ def observed_vintages(observations, cutoff, *, first=False):
             raise ValueError("explicit observation timestamps required")
         if o.available_at > cutoff or o.effective_at > cutoff:
             continue
-        groups.setdefault((o.series, o.effective_at), []).append(o)
+        groups.setdefault((o.series, o.source, o.effective_at), []).append(o)
     selected = []
     for candidates in groups.values():
         target = (min if first else max)(o.available_at for o in candidates)

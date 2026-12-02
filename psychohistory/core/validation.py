@@ -1,31 +1,7 @@
-from collections import defaultdict
 from math import isfinite
 from numbers import Real
 
-
-def ancestry_breadth(ancestry_groups):
-    """Disjoint common-ancestor groups give an upper bound on independent records.
-
-    A record may appear in several lineage sets but can be collapsed only once.
-    The bound is not an estimate of statistical effective sample size.
-    """
-    groups = defaultdict(set)
-    for idx, parents in enumerate(ancestry_groups):
-        for parent in set(parents):
-            groups[parent].add(idx)
-    remaining = set(range(len(ancestry_groups)))
-    shared = {k: len(v) for k, v in sorted(groups.items()) if len(v) > 1}
-    count = 0
-    # A disjoint clique cover bounds the size of any pairwise-unrelated subset.
-    while remaining:
-        candidates = [(len(members & remaining), key) for key, members in groups.items()]
-        size, key = max(candidates, default=(0, ''))
-        if size < 2:
-            count += len(remaining)
-            break
-        remaining.difference_update(groups[key])
-        count += 1
-    return count, shared
+from .ancestry import ancestry_breadth, ancestry_clusters
 
 
 def validate_observations(obs, as_of):
@@ -43,7 +19,7 @@ def validate_observations(obs, as_of):
             errors.append(f"duplicate id: {o.observation_id}")
         seen.add(o.observation_id)
         if not isinstance(o.value, Real) or isinstance(o.value, bool) or not isfinite(o.value):
-            errors.append(f"invalid measurement value: {o.observation_id}")
+            errors.append(f"non-finite measurement: {o.observation_id}")
         if not isinstance(o.quality, Real) or not isfinite(o.quality) or not 0 <= o.quality <= 1:
             errors.append(f"invalid quality: {o.observation_id}")
         if o.revision_type not in {
@@ -58,8 +34,11 @@ def validate_observations(obs, as_of):
         else:
             measurement_ancestry.append(o.ancestry)
 
-    measurement_breadth, shared_measurement = ancestry_breadth(measurement_ancestry)
-    content_breadth, shared_content = ancestry_breadth(content_ancestry)
+    measurement_breadth, shared_measurement = ancestry_clusters(measurement_ancestry)
+    content_breadth, shared_content = ancestry_clusters(content_ancestry)
+
+    measurement_bound, _ = ancestry_breadth(measurement_ancestry)
+    content_bound, _ = ancestry_breadth(content_ancestry)
 
     carriers = {o.carrier for o in propagation if o.carrier}
     actors = {o.actor_id for o in propagation if o.actor_id}
@@ -71,9 +50,12 @@ def validate_observations(obs, as_of):
         "errors": errors,
         "warnings": warnings,
         "shared_measurement_ancestry": shared_measurement,
-        "measurement_informational_breadth_upper_bound": measurement_breadth,
+        "measurement_ancestry_clusters": measurement_breadth,
+        "content_ancestry_clusters": content_breadth,
+        "breadth_interpretation": "connected clusters are grouping diagnostics; disjoint clique cover bounds pairwise ancestry-disjoint records, not effective sample size",
+        "measurement_informational_breadth_upper_bound": measurement_bound,
         "shared_content_ancestry": shared_content,
-        "content_origin_breadth_upper_bound": content_breadth,
+        "content_origin_breadth_upper_bound": content_bound,
         "propagation_event_count": len(propagation),
         "carrier_breadth": len(carriers),
         "actor_breadth": len(actors),
@@ -85,5 +67,5 @@ def validate_observations(obs, as_of):
         ),
         # Compatibility: this remains the conservative breadth for ordinary
         # measurement evidence and must not be used to deduplicate G1 propagation.
-        "informational_breadth_upper_bound": measurement_breadth,
+        "informational_breadth_upper_bound": measurement_bound,
     }

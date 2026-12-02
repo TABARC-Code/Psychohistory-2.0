@@ -39,6 +39,7 @@ SIDECARS = (
     "CCSC",
     "SCFS",
     "HER",
+    "SRADM",
 )
 
 

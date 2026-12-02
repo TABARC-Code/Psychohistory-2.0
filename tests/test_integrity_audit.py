@@ -32,6 +32,7 @@ def test_shared_ancestry_no_double_subtraction():
     rows = [obs('a', ('x','x')), obs('b', ('x','y')), obs('c', ('y',))]
     result = validate_observations(rows,T)
     assert result['informational_breadth_upper_bound'] == 2
+    assert result['measurement_ancestry_clusters'] == 1
     assert result['shared_measurement_ancestry'] == {'x':2,'y':2}
     assert validate_observations(rows[::-1],T) == result
 
@@ -39,7 +40,7 @@ def test_shared_ancestry_no_double_subtraction():
 def test_memetic_reuse_bounded_and_no_origin_claim():
     rows = [obs(str(i), ('a','b','c','d'), evidence_role='propagation') for i in range(3)]
     result = analyse_memetic_observations(rows)['social_resonance']
-    assert result['shared_lineage_reuse_fraction'] == pytest.approx(2/3)
+    assert result['shared_lineage_repeat_fraction'] == pytest.approx(2/3)
     assert result['endogenous_origin_status'] == 'UNRESOLVED'
 
 

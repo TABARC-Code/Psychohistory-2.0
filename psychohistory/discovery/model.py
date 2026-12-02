@@ -2,6 +2,8 @@
 import numpy as np
 from scipy.optimize import lsq_linear
 
+from ..g3.transmission import lagged_response
+
 
 def harmonic_basis(t, frequencies):
     t = np.asarray(t, float)
@@ -34,14 +36,10 @@ def predict_harmonics(fit, t):
 
 def propagate(inputs, kernels):
     """Discrete causal convolution: kernels[receiver,source,lag], inputs[time,source]."""
-    u, k = np.asarray(inputs, float), np.asarray(kernels, float)
-    if u.ndim != 2 or k.ndim != 3 or k.shape[1] != u.shape[1] or not all(k.shape) or not len(u) or not np.isfinite(u).all() or not np.isfinite(k).all():
-        raise ValueError('invalid causal convolution inputs')
-    out = np.zeros((len(u), k.shape[0]))
-    for i in range(k.shape[0]):
-        for j in range(k.shape[1]):
-            out[:, i] += np.convolve(u[:, j], k[i,j], mode='full')[:len(u)]
-    return out
+    u = np.asarray(inputs, float)
+    if u.ndim != 2 or not len(u):
+        raise ValueError("non-empty time by source matrix required")
+    return lagged_response(u, kernels)
 
 
 def reconstruct(residual, design, covariance, penalty=0.1):

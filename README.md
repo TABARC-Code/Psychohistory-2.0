@@ -76,3 +76,8 @@ The command requires an already populated regular daily series with matching UTC
 ## Structural discovery and adaptive research
 
 SRADM 0.17 is available as a candidate research sidecar. It links structural analysis, historical recurrence and adaptive theory evaluation to nine-part contrarian review, without admitting its outputs into production forecasts. See [SRADM](docs/SRADM.md).
+
+
+### Evidence and evaluation boundaries
+
+Use `harmonic-evaluate --source SOURCE --publication-lag-days N` for a source-specific daily series with a fixed release lag. The report includes skip reasons and integer-period seasonal-naive comparators. G1 connected ancestry counts are grouping diagnostics, not a proof of independence or endogenous reproduction. The default ledger evaluator is explicitly development-only and identifies registered families it has not executed; it is not the complete integrated predictor.
